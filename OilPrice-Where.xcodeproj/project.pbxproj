@@ -15,6 +15,7 @@
 		E94A978A290EE65B002CE7D8 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = E94A9789290EE65B002CE7D8 /* FirebaseAnalytics */; };
 		E94A978C290EE65B002CE7D8 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = E94A978B290EE65B002CE7D8 /* FirebaseDatabase */; };
 		E94A978E290EE65B002CE7D8 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = E94A978D290EE65B002CE7D8 /* FirebaseStorage */; };
+		E96304C12EFD7ABC0098EEEB /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = E96304C02EFD7ABC0098EEEB /* FirebaseCrashlytics */; };
 		E9689E70290EE47700DA23AD /* FloatingPanel in Frameworks */ = {isa = PBXBuildFile; productRef = E9689E6F290EE47700DA23AD /* FloatingPanel */; };
 		E9689E76290EE53800DA23AD /* SideMenu in Frameworks */ = {isa = PBXBuildFile; productRef = E9689E75290EE53800DA23AD /* SideMenu */; };
 		E96A72182D3BBEF6009B1261 /* Then in Frameworks */ = {isa = PBXBuildFile; productRef = E96A72172D3BBEF6009B1261 /* Then */; };
@@ -88,6 +89,7 @@
 				E94A978C290EE65B002CE7D8 /* FirebaseDatabase in Frameworks */,
 				E94A9787290EE58C002CE7D8 /* Toast in Frameworks */,
 				E96A72182D3BBEF6009B1261 /* Then in Frameworks */,
+				E96304C12EFD7ABC0098EEEB /* FirebaseCrashlytics in Frameworks */,
 				E94A978E290EE65B002CE7D8 /* FirebaseStorage in Frameworks */,
 				E9C455A5291FDD6A00A81973 /* NMapsMap in Frameworks */,
 				E9E2A287290EE15600B91765 /* KakaoSDK in Frameworks */,
@@ -171,6 +173,7 @@
 				8E7FFE1F20F5E5FF006CED48 /* Resources */,
 				8EAEB14624F4124900B5E6CE /* Embed App Extensions */,
 				E93A76612D4F86E10051A5DC /* Embed Frameworks */,
+				E96304C22EFD7DC40098EEEB /* Google Crashlytics */,
 			);
 			buildRules = (
 			);
@@ -203,6 +206,7 @@
 				E96A72172D3BBEF6009B1261 /* Then */,
 				C5CFB09B2D48D38200735184 /* SnapKit */,
 				C5CFB09E2D48D3A900735184 /* Moya */,
+				E96304C02EFD7ABC0098EEEB /* FirebaseCrashlytics */,
 			);
 			productName = "OilPrice-Where";
 			productReference = 8E7FFE2120F5E5FF006CED48 /* OilPrice-Where.app */;
@@ -262,6 +266,32 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		E96304C22EFD7DC40098EEEB /* Google Crashlytics */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/SupportFiles/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+			);
+			name = "Google Crashlytics";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		8E7FFE1D20F5E5FF006CED48 /* Sources */ = {
@@ -332,6 +362,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_CFLAGS = "";
 				OTHER_CPLUSPLUSFLAGS = "";
+				OTHER_LDFLAGS = "-ObjC";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = NO;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -389,6 +420,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				OTHER_CFLAGS = NO;
+				OTHER_LDFLAGS = "-ObjC";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = NO;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -610,6 +642,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E94A9788290EE65B002CE7D8 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseStorage;
+		};
+		E96304C02EFD7ABC0098EEEB /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E94A9788290EE65B002CE7D8 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
 		};
 		E9689E6F290EE47700DA23AD /* FloatingPanel */ = {
 			isa = XCSwiftPackageProductDependency;
