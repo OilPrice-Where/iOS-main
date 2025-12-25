@@ -9,8 +9,6 @@
 /* Begin PBXBuildFile section */
 		C5CFB09C2D48D38200735184 /* SnapKit in Frameworks */ = {isa = PBXBuildFile; productRef = C5CFB09B2D48D38200735184 /* SnapKit */; };
 		C5CFB09F2D48D3A900735184 /* Moya in Frameworks */ = {isa = PBXBuildFile; productRef = C5CFB09E2D48D3A900735184 /* Moya */; };
-		E93A76632D4F88640051A5DC /* TMapSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E93A76622D4F88640051A5DC /* TMapSDK.framework */; };
-		E93A76642D4F88640051A5DC /* TMapSDK.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E93A76622D4F88640051A5DC /* TMapSDK.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E94A9787290EE58C002CE7D8 /* Toast in Frameworks */ = {isa = PBXBuildFile; productRef = E94A9786290EE58C002CE7D8 /* Toast */; };
 		E94A978A290EE65B002CE7D8 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = E94A9789290EE65B002CE7D8 /* FirebaseAnalytics */; };
 		E94A978C290EE65B002CE7D8 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = E94A978B290EE65B002CE7D8 /* FirebaseDatabase */; };
@@ -33,17 +31,6 @@
 			files = (
 			);
 			name = "Embed App Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		E93A76612D4F86E10051A5DC /* Embed Frameworks */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 10;
-			files = (
-				E93A76642D4F88640051A5DC /* TMapSDK.framework in Embed Frameworks */,
-			);
-			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -93,7 +80,6 @@
 				E94A978E290EE65B002CE7D8 /* FirebaseStorage in Frameworks */,
 				E9C455A5291FDD6A00A81973 /* NMapsMap in Frameworks */,
 				E9E2A287290EE15600B91765 /* KakaoSDK in Frameworks */,
-				E93A76632D4F88640051A5DC /* TMapSDK.framework in Frameworks */,
 				C5CFB09F2D48D3A900735184 /* Moya in Frameworks */,
 				E94A978A290EE65B002CE7D8 /* FirebaseAnalytics in Frameworks */,
 				E9689E76290EE53800DA23AD /* SideMenu in Frameworks */,
@@ -172,7 +158,6 @@
 				8E7FFE1E20F5E5FF006CED48 /* Frameworks */,
 				8E7FFE1F20F5E5FF006CED48 /* Resources */,
 				8EAEB14624F4124900B5E6CE /* Embed App Extensions */,
-				E93A76612D4F86E10051A5DC /* Embed Frameworks */,
 				E96304C22EFD7DC40098EEEB /* Google Crashlytics */,
 			);
 			buildRules = (
