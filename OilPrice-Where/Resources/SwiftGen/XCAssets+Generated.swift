@@ -25,14 +25,32 @@ internal typealias AssetImageTypeAlias = ImageAsset.Image
 // swiftlint:disable identifier_name line_length nesting type_body_length type_name
 internal enum Asset {
   internal enum Colors {
+    internal static let borderStrong = ColorAsset(name: "BorderStrong")
+    internal static let borderSubtle = ColorAsset(name: "BorderSubtle")
+    internal static let brandGradientEnd = ColorAsset(name: "BrandGradientEnd")
+    internal static let brandGradientStart = ColorAsset(name: "BrandGradientStart")
+    internal static let brandPrimary = ColorAsset(name: "BrandPrimary")
+    internal static let brandTint = ColorAsset(name: "BrandTint")
     internal static let darkMain = ColorAsset(name: "DarkMain")
     internal static let darkModeImageColor = ColorAsset(name: "DarkModeImageColor")
     internal static let darkRefresh = ColorAsset(name: "DarkRefresh")
     internal static let defaultColor = ColorAsset(name: "DefaultColor")
     internal static let mainColor = ColorAsset(name: "MainColor")
     internal static let mainColorAny = ColorAsset(name: "MainColorAny")
+    internal static let priceHigh = ColorAsset(name: "PriceHigh")
+    internal static let priceLow = ColorAsset(name: "PriceLow")
+    internal static let priceLowTint = ColorAsset(name: "PriceLowTint")
+    internal static let priceMid = ColorAsset(name: "PriceMid")
+    internal static let stateDisabled = ColorAsset(name: "StateDisabled")
+    internal static let stateStar = ColorAsset(name: "StateStar")
+    internal static let surfaceBackground = ColorAsset(name: "SurfaceBackground")
     internal static let surfaceCard = ColorAsset(name: "SurfaceCard")
     internal static let tableViewBackground = ColorAsset(name: "TableViewBackground")
+    internal static let textOnBrand = ColorAsset(name: "TextOnBrand")
+    internal static let textPrimary = ColorAsset(name: "TextPrimary")
+    internal static let textQuaternary = ColorAsset(name: "TextQuaternary")
+    internal static let textSecondary = ColorAsset(name: "TextSecondary")
+    internal static let textTertiary = ColorAsset(name: "TextTertiary")
   }
   internal enum Images {
     internal static let _1pxDot = ImageAsset(name: "1px_dot")

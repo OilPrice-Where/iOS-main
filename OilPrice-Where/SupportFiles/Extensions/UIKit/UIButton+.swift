@@ -17,7 +17,11 @@ extension UIButton {
     func applyFavoriteStyle(isFavorite: Bool) {
         let icon = isFavorite ? Asset.Images.favoriteOnIcon.image : Asset.Images.favoriteOffIcon.image
         setImage(icon.withRenderingMode(.alwaysTemplate), for: .normal)
-        imageView?.tintColor = isFavorite ? .white : Asset.Colors.mainColor.color
-        backgroundColor = isFavorite ? Asset.Colors.mainColor.color : Asset.Colors.surfaceCard.color
+        imageView?.tintColor = isFavorite
+            ? Asset.Colors.textOnBrand.color
+            : Asset.Colors.brandPrimary.color
+        backgroundColor = isFavorite
+            ? Asset.Colors.brandPrimary.color
+            : Asset.Colors.surfaceCard.color
     }
 }

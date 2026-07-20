@@ -135,9 +135,14 @@ private extension MainListVC {
 extension MainListVC: UICollectionViewDelegate {
     private final class StationListDataSource: UICollectionViewDiffableDataSource<CommonDiffableSection, GasStationSummary> {
         private typealias Snapshot = NSDiffableDataSourceSnapshot<CommonDiffableSection, GasStationSummary>
-        
+
+        /// 주유소 코드 → 가격 수준. 결과 집합이 바뀔 때마다 다시 계산한다.
+        private(set) var priceLevels: [String: PriceLevel] = [:]
+
         func applySnapshot(with stations: [GasStationSummary],
                            animatingDifferences: Bool = false) {
+            priceLevels = stations.priceLevels()
+
             var snapshot: Snapshot = .init()
             snapshot.appendSections([.main])
             snapshot.appendItems(stations, toSection: .main)
@@ -152,12 +157,18 @@ extension MainListVC: UICollectionViewDelegate {
             $0.alwaysBounceVertical = false
             $0.alwaysBounceHorizontal = false
             $0.showsHorizontalScrollIndicator = false
-            $0.backgroundColor = .systemGroupedBackground
+            $0.backgroundColor = Asset.Colors.surfaceBackground.color
         }
     }
     
     private func configureDataSource() {
-        let cellRegistration = GasStationCell.cellRegistration(self, settingUseCase: viewModel.settingUseCase)
+        let cellRegistration = GasStationCell.cellRegistration(
+            self,
+            settingUseCase: viewModel.settingUseCase,
+            priceLevel: { [weak self] stationID in
+                self?.dataSource.priceLevels[stationID] ?? .mid
+            }
+        )
         self.dataSource = StationListDataSource(collectionView: collectionView) { collectionView, indexPath, station in
             collectionView.dequeueConfiguredReusableCell(using: cellRegistration, for: indexPath, item: station)
         }
@@ -201,8 +212,8 @@ private extension MainListVC {
         enum Navigation {
             static let title: String = "주유소 목록"
             static let titleTextAttributes: [NSAttributedString.Key : Any] = [
-                .font: FontFamily.NanumSquareRound.bold.font(size: 17),
-                .foregroundColor: UIColor.white
+                .font: AppFont.title,
+                .foregroundColor: Asset.Colors.textPrimary.color
             ]
         }
         
@@ -235,11 +246,11 @@ private extension MainListVC {
     
     func configureUI() {
         navigationItem.title = UIConstants.Navigation.title
-        navigationController?.navigationBar.tintColor = .white
-        navigationController?.navigationBar.backgroundColor = Asset.Colors.mainColor.color
+        navigationController?.navigationBar.tintColor = Asset.Colors.textPrimary.color
+        navigationController?.navigationBar.backgroundColor = Asset.Colors.surfaceCard.color
         navigationController?.navigationBar.titleTextAttributes = UIConstants.Navigation.titleTextAttributes
         
-        view.backgroundColor = Asset.Colors.mainColor.color
+        view.backgroundColor = Asset.Colors.surfaceBackground.color
         
         view.addSubview(infoView)
         view.addSubview(collectionView)
@@ -248,7 +259,7 @@ private extension MainListVC {
     
     func updateUI() {
         navigationController?.navigationBar.isHidden = false
-        UIApplication.shared.statusBarUIView?.backgroundColor = Asset.Colors.mainColor.color
+        UIApplication.shared.statusBarUIView?.backgroundColor = Asset.Colors.surfaceCard.color
     }
     
     func setConstraints() {

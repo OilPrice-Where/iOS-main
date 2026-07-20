@@ -47,16 +47,16 @@ private extension GasStationExpandView {
     enum UIConstants {
         enum FavoriteButton {
             static let borderWidth: CGFloat = 1.0
-            static let borderColor: CGColor = Asset.Colors.mainColor.color.cgColor
-            static let cornerRadius: CGFloat = 5
-            
-            static let leftOffset: CGFloat = 16
+            static let borderColor: CGColor = Asset.Colors.brandPrimary.color.cgColor
+            static let cornerRadius: CGFloat = AppRadius.sm
+
+            static let leftOffset: CGFloat = AppSpacing.lg
             static let width: CGFloat = 80
         }
-        
+
         enum DirectionView {
-            static let leftOffset: CGFloat = 15
-            static let rightOffset: CGFloat = -16
+            static let leftOffset: CGFloat = AppSpacing.md
+            static let rightOffset: CGFloat = -AppSpacing.lg
         }
     }
     
@@ -66,8 +66,8 @@ private extension GasStationExpandView {
     }
     
     func configureUI() {
-        backgroundColor = .white
-        
+        backgroundColor = Asset.Colors.surfaceCard.color
+
         addSubview(favoriteButton)
         addSubview(directionView)
     }

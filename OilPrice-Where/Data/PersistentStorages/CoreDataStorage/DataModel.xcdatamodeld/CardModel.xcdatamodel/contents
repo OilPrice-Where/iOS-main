@@ -15,6 +15,12 @@
         <attribute name="longitude" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
         <attribute name="name" optional="YES" attributeType="String"/>
     </entity>
+    <entity name="PriceHistoryEntity" representedClassName="PriceHistoryEntity" syncable="YES" codeGenerationType="class">
+        <attribute name="oilType" optional="YES" attributeType="String"/>
+        <attribute name="price" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="recordedDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="stationID" optional="YES" attributeType="String"/>
+    </entity>
     <entity name="StationEntity" representedClassName="StationEntity" syncable="YES" codeGenerationType="class">
         <attribute name="brand" optional="YES" attributeType="String"/>
         <attribute name="identifier" optional="YES" attributeType="String"/>

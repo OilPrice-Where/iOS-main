@@ -41,26 +41,27 @@ final class InfoListView: UIView {
     let priceSortedButton = UIButton().then {
         $0.tag = UIConstants.SortButton.Price.tag
         $0.setTitle(UIConstants.SortButton.Price.title, for: .normal)
-        $0.setTitleColor(Asset.Colors.defaultColor.color, for: .normal)
-        $0.setTitleColor(Asset.Colors.mainColor.color, for: .selected)
+        $0.setTitleColor(Asset.Colors.textSecondary.color, for: .normal)
+        $0.setTitleColor(Asset.Colors.brandPrimary.color, for: .selected)
         $0.titleLabel?.font = UIConstants.SortButton.selectedFont
         $0.isSelected = true
     }
     let distanceSortedButton = UIButton().then {
         $0.tag = UIConstants.SortButton.Distance.tag
         $0.setTitle(UIConstants.SortButton.Distance.title, for: .normal)
-        $0.setTitleColor(Asset.Colors.defaultColor.color, for: .normal)
-        $0.setTitleColor(Asset.Colors.mainColor.color, for: .selected)
+        $0.setTitleColor(Asset.Colors.textSecondary.color, for: .normal)
+        $0.setTitleColor(Asset.Colors.brandPrimary.color, for: .selected)
         $0.titleLabel?.font = UIConstants.SortButton.normalFont
     }
     private let geoLogoImageView = UIImageView().then {
         $0.image = UIConstants.GeoLogoImageView.image
-        $0.tintColor = .black
+        $0.tintColor = Asset.Colors.textSecondary.color
         $0.contentMode = .scaleAspectFit
     }
     private let valueLabel = UILabel().then {
         $0.textAlignment = .left
         $0.font = UIConstants.ValueLabel.font
+        $0.textColor = Asset.Colors.textSecondary.color
     }
     
     //MARK: - Initializer
@@ -83,8 +84,8 @@ private extension InfoListView {
             static let leftOffset: CGFloat = 10
             static let width: CGFloat = 45
             
-            static let normalFont: UIFont = FontFamily.NanumSquareRound.regular.font(size: 16)
-            static let selectedFont: UIFont = FontFamily.NanumSquareRound.extraBold.font(size: 16)
+            static let normalFont: UIFont = AppFont.calloutRegular
+            static let selectedFont: UIFont = AppFont.callout
             
             enum Price {
                 static let tag: Int = 1
@@ -105,7 +106,7 @@ private extension InfoListView {
         }
         
         enum ValueLabel {
-            static let font: UIFont = FontFamily.NanumSquareRound.regular.font(size: 14)
+            static let font: UIFont = AppFont.caption
             
             static let rightOffset: CGFloat = -10
         }
@@ -117,8 +118,8 @@ private extension InfoListView {
     }
     
     func configureUI() {
-        backgroundColor = .systemGroupedBackground
-        
+        backgroundColor = Asset.Colors.surfaceBackground.color
+
         addSubview(priceSortedButton)
         addSubview(distanceSortedButton)
         addSubview(geoLogoImageView)

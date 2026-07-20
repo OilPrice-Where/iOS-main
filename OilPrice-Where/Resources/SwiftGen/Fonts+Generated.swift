@@ -27,7 +27,15 @@ internal enum FontFamily {
     internal static let regular = FontConvertible(name: "NanumSquareRoundR", family: "NanumSquareRound", path: "NanumSquareRoundR.ttf")
     internal static let all: [FontConvertible] = [bold, extraBold, light, regular]
   }
-  internal static let allCustomFonts: [FontConvertible] = [NanumSquareRound.all].flatMap { $0 }
+  internal enum Pretendard {
+    internal static let bold = FontConvertible(name: "Pretendard-Bold", family: "Pretendard", path: "Pretendard-Bold.otf")
+    internal static let extraBold = FontConvertible(name: "Pretendard-ExtraBold", family: "Pretendard", path: "Pretendard-ExtraBold.otf")
+    internal static let medium = FontConvertible(name: "Pretendard-Medium", family: "Pretendard", path: "Pretendard-Medium.otf")
+    internal static let regular = FontConvertible(name: "Pretendard-Regular", family: "Pretendard", path: "Pretendard-Regular.otf")
+    internal static let semiBold = FontConvertible(name: "Pretendard-SemiBold", family: "Pretendard", path: "Pretendard-SemiBold.otf")
+    internal static let all: [FontConvertible] = [bold, extraBold, medium, regular, semiBold]
+  }
+  internal static let allCustomFonts: [FontConvertible] = [NanumSquareRound.all, Pretendard.all].flatMap { $0 }
   internal static func registerAllCustomFonts() {
     allCustomFonts.forEach { $0.register() }
   }

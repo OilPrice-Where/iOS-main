@@ -27,7 +27,8 @@ final class GasStationTitleView: UIStackView {
         $0.contentMode = .scaleAspectFit
     }
     private let stationNameLabel = UILabel().then {
-        $0.font = FontFamily.NanumSquareRound.bold.font(size: 20)
+        $0.font = UIConstants.StationNameLabel.font
+        $0.textColor = Asset.Colors.textPrimary.color
         $0.textAlignment = .left
         $0.setContentHuggingPriority(.defaultHigh, for: .horizontal)
         $0.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -51,15 +52,15 @@ final class GasStationTitleView: UIStackView {
 private extension GasStationTitleView {
     enum UIConstants {
         enum StackView {
-            static let spacing: CGFloat = 8
+            static let spacing: CGFloat = AppSpacing.sm
         }
-        
+
         enum LogoImageView {
             static let size: CGFloat = 30
         }
-        
+
         enum StationNameLabel {
-            static let font = FontFamily.NanumSquareRound.bold.font(size: 20)
+            static let font = AppFont.headline
         }
     }
     
