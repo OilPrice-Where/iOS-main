@@ -65,11 +65,7 @@ private extension InitialSettingsVC {
                 
                 let appVersionRepository: AppVersionRepository = FirebaseAppVersionRepository()
                 let appVersionUseCase: AppVersionUseCase = AppVersionUseCaseImpl(appVersionRepository: appVersionRepository)
-                let menuViewModel = MenuViewModel(
-                    settingUseCase: settingUseCase,
-                    appVersionUseCase: appVersionUseCase
-                )
-                
+
                 let visitedStationStorage: VisitedStationStorage = CoreDataVisitedStationStorage()
                 let priceHistoryStorage: PriceHistoryStorage = CoreDataPriceHistoryStorage()
 
@@ -79,13 +75,13 @@ private extension InitialSettingsVC {
                     appVersionUseCase: appVersionUseCase,
                     visitedStationStorage: visitedStationStorage,
                     priceHistoryStorage: priceHistoryStorage)
-                let mainVC = MainVC(
-                    viewModel: mainViewModel,
-                    menuViewModel: menuViewModel,
-                    stationInfoViewModel: stationInfoViewModel)
-                let mainNavigationVC = UINavigationController(rootViewController: mainVC)
-                mainNavigationVC.modalPresentationStyle = .fullScreen
-                present(mainNavigationVC, animated: false)
+
+                let rootVC = RootTabBarController(
+                    mainViewModel: mainViewModel,
+                    stationInfoViewModel: stationInfoViewModel,
+                    settingUseCase: settingUseCase)
+                rootVC.modalPresentationStyle = .fullScreen
+                present(rootVC, animated: false)
             }
             .store(in: &cancellable)
     }

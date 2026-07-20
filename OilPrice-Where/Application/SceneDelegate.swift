@@ -59,10 +59,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             
             let appVersionRepository: AppVersionRepository = FirebaseAppVersionRepository()
             let appVersionUseCase: AppVersionUseCase = AppVersionUseCaseImpl(appVersionRepository: appVersionRepository)
-            let menuViewModel = MenuViewModel(
-                settingUseCase: settingUseCase,
-                appVersionUseCase: appVersionUseCase)
-            
+
             let visitedStationStorage: VisitedStationStorage = CoreDataVisitedStationStorage()
             let priceHistoryStorage: PriceHistoryStorage = CoreDataPriceHistoryStorage()
 
@@ -72,13 +69,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 appVersionUseCase: appVersionUseCase,
                 visitedStationStorage: visitedStationStorage,
                 priceHistoryStorage: priceHistoryStorage)
-            let mainVC = MainVC(
-                viewModel: mainViewModel,
-                menuViewModel: menuViewModel,
-                stationInfoViewModel: stationInfoViewModel
-            )
-            let mainNavigationVC = UINavigationController(rootViewController: mainVC)
-            return mainNavigationVC
+
+            return RootTabBarController(
+                mainViewModel: mainViewModel,
+                stationInfoViewModel: stationInfoViewModel,
+                settingUseCase: settingUseCase)
         }
     }
 }

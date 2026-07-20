@@ -1,34 +1,38 @@
 //
-//  PriceAverageViewModel.swift
+//  NationalAverageViewModel.swift
 //  OilPrice-Where
 //
-//  Created by wargi on 1/19/25.
-//  Copyright © 2025 sangwook park. All rights reserved.
+//  Copyright © 2026 sangwook park. All rights reserved.
 //
 
 import Combine
 import Foundation
 
 
-final class PriceAverageViewModel {
-    
+/// 전국 평균가 탭.
+///
+/// 시안은 주간 추이 그래프와 지역별 평균 막대를 함께 보여주지만, 현재 Opinet 연동은
+/// `/avgAllPrice.do` 하나뿐이라 **오늘의 전국 평균과 전일 대비**까지만 만들 수 있다.
+/// 시계열과 지역별 값은 각각 별도 엔드포인트가 필요하다.
+final class NationalAverageViewModel {
+
     private let averageCostUseCase: AverageCostUseCase
-    
+
     init(averageCostUseCase: AverageCostUseCase) {
         self.averageCostUseCase = averageCostUseCase
     }
 }
 
 
-extension PriceAverageViewModel {
+extension NationalAverageViewModel {
     struct Input {
         var viewDidLoad: AnyPublisher<Void, Never>
     }
-    
+
     struct Output {
         var updateAverageCosts: AnyPublisher<[AverageCost], Never>
     }
-    
+
     func transform(input: Input) -> Output {
         let updateAverageCosts = input.viewDidLoad
             .flatMap { [weak self] _ -> AnyPublisher<[AverageCost], Never> in
@@ -38,9 +42,7 @@ extension PriceAverageViewModel {
                 return averageCostUseCase.updateAverageCosts()
             }
             .eraseToAnyPublisher()
-        
-        return .init(
-            updateAverageCosts: updateAverageCosts
-        )
+
+        return .init(updateAverageCosts: updateAverageCosts)
     }
 }
