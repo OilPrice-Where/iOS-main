@@ -71,12 +71,14 @@ private extension InitialSettingsVC {
                 )
                 
                 let visitedStationStorage: VisitedStationStorage = CoreDataVisitedStationStorage()
-                
+                let priceHistoryStorage: PriceHistoryStorage = CoreDataPriceHistoryStorage()
+
                 let mainViewModel = MainViewModel(
                     settingUseCase: settingUseCase,
                     stationRepository: stationRepository,
                     appVersionUseCase: appVersionUseCase,
-                    visitedStationStorage: visitedStationStorage)
+                    visitedStationStorage: visitedStationStorage,
+                    priceHistoryStorage: priceHistoryStorage)
                 let mainVC = MainVC(
                     viewModel: mainViewModel,
                     menuViewModel: menuViewModel,

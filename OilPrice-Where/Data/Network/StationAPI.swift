@@ -12,7 +12,7 @@ import Foundation
 
 enum StationAPI {
     /// 주변 주유소 정보 조회
-    case nearbyGasStations(x: Double, y: Double, prodcd: String)
+    case nearbyGasStations(x: Double, y: Double, prodcd: String, radius: Int)
     /// 주유소 정보 조회
     case stationDetail(id: String)
     /// 유가 정보 조회 결과
@@ -49,12 +49,12 @@ extension StationAPI: TargetType {
     
     var task: Task {
         switch self {
-        case .nearbyGasStations(let x, let y, let prodcd):
+        case .nearbyGasStations(let x, let y, let prodcd, let radius):
             let params: [String: Any] = [
                 "code": Preferences.stationAppKey(),
                 "x": x,
                 "y": y,
-                "radius": 5000, // 5KM
+                "radius": radius,
                 "sort": 1, // 가격순
                 "prodcd": prodcd,
                 "out": "json"
