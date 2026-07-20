@@ -17,6 +17,10 @@
 		E9689E70290EE47700DA23AD /* FloatingPanel in Frameworks */ = {isa = PBXBuildFile; productRef = E9689E6F290EE47700DA23AD /* FloatingPanel */; };
 		E9689E76290EE53800DA23AD /* SideMenu in Frameworks */ = {isa = PBXBuildFile; productRef = E9689E75290EE53800DA23AD /* SideMenu */; };
 		E96A72182D3BBEF6009B1261 /* Then in Frameworks */ = {isa = PBXBuildFile; productRef = E96A72172D3BBEF6009B1261 /* Then */; };
+		E989DFA02EFD98450073F1E9 /* TMapSDK.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = E989DF892EFD97470073F1E9 /* TMapSDK.xcframework */; };
+		E989DFA12EFD98450073F1E9 /* TMapSDK.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E989DF892EFD97470073F1E9 /* TMapSDK.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E989DFA22EFD98450073F1E9 /* VSMSDK.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = E989DF8D2EFD97570073F1E9 /* VSMSDK.xcframework */; };
+		E989DFA32EFD98450073F1E9 /* VSMSDK.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E989DF8D2EFD97570073F1E9 /* VSMSDK.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E9C455A5291FDD6A00A81973 /* NMapsMap in Frameworks */ = {isa = PBXBuildFile; productRef = E9C455A4291FDD6A00A81973 /* NMapsMap */; };
 		E9E2A287290EE15600B91765 /* KakaoSDK in Frameworks */ = {isa = PBXBuildFile; productRef = E9E2A286290EE15600B91765 /* KakaoSDK */; };
 		E9E2A289290EE15600B91765 /* KakaoSDKNavi in Frameworks */ = {isa = PBXBuildFile; productRef = E9E2A288290EE15600B91765 /* KakaoSDKNavi */; };
@@ -33,13 +37,26 @@
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E989DF8C2EFD97470073F1E9 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				E989DFA12EFD98450073F1E9 /* TMapSDK.xcframework in Embed Frameworks */,
+				E989DFA32EFD98450073F1E9 /* VSMSDK.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		8E7FFE2120F5E5FF006CED48 /* OilPrice-Where.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "OilPrice-Where.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		8EAEB14F24F41AFF00B5E6CE /* NotificationCenter.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NotificationCenter.framework; path = System/Library/Frameworks/NotificationCenter.framework; sourceTree = SDKROOT; };
 		8EAEB16624F4B9FC00B5E6CE /* OilPrice-Where.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "OilPrice-Where.entitlements"; sourceTree = "<group>"; };
-		E93A76622D4F88640051A5DC /* TMapSDK.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = TMapSDK.framework; path = TMap/Release/TMapSDK.framework; sourceTree = "<group>"; };
+		E989DF892EFD97470073F1E9 /* TMapSDK.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = TMapSDK.xcframework; path = Libraries/TMapSDK.xcframework; sourceTree = "<group>"; };
+		E989DF8D2EFD97570073F1E9 /* VSMSDK.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = VSMSDK.xcframework; path = Libraries/VSMSDK.xcframework; sourceTree = "<group>"; };
 		E9984642291D13C20043D1DA /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		E9984644291D13C20043D1DA /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -81,6 +98,8 @@
 				E9C455A5291FDD6A00A81973 /* NMapsMap in Frameworks */,
 				E9E2A287290EE15600B91765 /* KakaoSDK in Frameworks */,
 				C5CFB09F2D48D3A900735184 /* Moya in Frameworks */,
+				E989DFA02EFD98450073F1E9 /* TMapSDK.xcframework in Frameworks */,
+				E989DFA22EFD98450073F1E9 /* VSMSDK.xcframework in Frameworks */,
 				E94A978A290EE65B002CE7D8 /* FirebaseAnalytics in Frameworks */,
 				E9689E76290EE53800DA23AD /* SideMenu in Frameworks */,
 				C5CFB09C2D48D38200735184 /* SnapKit in Frameworks */,
@@ -95,7 +114,8 @@
 		0311CDC564670164F66F0F16 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				E93A76622D4F88640051A5DC /* TMapSDK.framework */,
+				E989DF8D2EFD97570073F1E9 /* VSMSDK.xcframework */,
+				E989DF892EFD97470073F1E9 /* TMapSDK.xcframework */,
 				8EAEB14F24F41AFF00B5E6CE /* NotificationCenter.framework */,
 				E9984642291D13C20043D1DA /* WidgetKit.framework */,
 				E9984644291D13C20043D1DA /* SwiftUI.framework */,
@@ -158,6 +178,7 @@
 				8E7FFE1E20F5E5FF006CED48 /* Frameworks */,
 				8E7FFE1F20F5E5FF006CED48 /* Resources */,
 				8EAEB14624F4124900B5E6CE /* Embed App Extensions */,
+				E989DF8C2EFD97470073F1E9 /* Embed Frameworks */,
 				E96304C22EFD7DC40098EEEB /* Google Crashlytics */,
 			);
 			buildRules = (
@@ -429,7 +450,7 @@
 				ENABLE_BITCODE = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(PROJECT_DIR)/TMap/Debug",
+					"$(PROJECT_DIR)/Libraries",
 				);
 				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
 				INFOPLIST_FILE = "OilPrice-Where/SupportFiles/Info.plist";
@@ -471,7 +492,7 @@
 				EXCLUDED_ARCHS = "";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(PROJECT_DIR)/TMap/Release",
+					"$(PROJECT_DIR)/Libraries",
 				);
 				INFOPLIST_FILE = "OilPrice-Where/SupportFiles/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "어디주유";
