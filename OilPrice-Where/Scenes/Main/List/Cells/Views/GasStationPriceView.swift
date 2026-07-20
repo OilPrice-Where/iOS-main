@@ -23,13 +23,13 @@ extension GasStationPriceView {
 final class GasStationPriceView: UIView {
     //MARK: - Properties
     private let typeLabel = UILabel().then {
-        $0.font = UIConstants.PriceLabel.font
+        $0.font = UIConstants.TypeLabel.font
         $0.textColor = .lightGray
         $0.textAlignment = .right
         $0.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
     }
     private let priceLabel = UILabel().then {
-        $0.font = UIConstants.TypeLabel.font
+        $0.font = UIConstants.PriceLabel.font
         $0.textAlignment = .right
         $0.setContentHuggingPriority(.defaultHigh, for: .horizontal)
     }
@@ -52,15 +52,15 @@ final class GasStationPriceView: UIView {
 private extension GasStationPriceView {
     enum UIConstants {
         enum PriceLabel {
-            static let font = FontFamily.NanumSquareRound.bold.font(size: 14)
-            
+            static let font = FontFamily.NanumSquareRound.extraBold.font(size: 33)
+
             static let rightOffset: CGFloat = -16
             static let height: CGFloat = 47
         }
-        
+
         enum TypeLabel {
-            static let font = FontFamily.NanumSquareRound.extraBold.font(size: 33)
-            
+            static let font = FontFamily.NanumSquareRound.bold.font(size: 14)
+
             static let rightOffset: CGFloat = -5
             static let centerYOffset: CGFloat = 4
         }

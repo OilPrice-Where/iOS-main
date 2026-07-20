@@ -64,7 +64,6 @@ final class MainMapView: UIView {
         $0.setImage(UIConstants.ToFavoriteButton.image, for: .highlighted)
         $0.tintColor = Asset.Colors.mainColor.color
         $0.backgroundColor = .white
-        $0.layer.borderWidth = UIConstants.ToFavoriteButton.borderWidth
         $0.layer.cornerRadius = UIConstants.ToFavoriteButton.cornerRadius
     }
     private let researchButton = UIButton().then {
@@ -73,8 +72,6 @@ final class MainMapView: UIView {
         $0.titleLabel?.textColor = .white
         $0.titleLabel?.font = UIConstants.ResearchButton.font
         $0.backgroundColor = Asset.Colors.mainColor.color
-        $0.layer.borderWidth = UIConstants.ResearchButton.borderWidth
-        $0.layer.borderColor = UIColor.blue.cgColor
         $0.layer.cornerRadius = UIConstants.ResearchButton.cornerRadius
     }
     private let toolbarView = HomeToolbarView()
@@ -397,7 +394,6 @@ private extension MainMapView {
         
         enum ToFavoriteButton {
             static let image: UIImage = Asset.Images.favoriteIcon.image.withRenderingMode(.alwaysTemplate)
-            static let borderWidth: CGFloat = 0.01
             static let cornerRadius: CGFloat = 21
             
             static let leftOffset: CGFloat = 12
@@ -407,9 +403,8 @@ private extension MainMapView {
         enum ResearchButton {
             static let title: String = "여기에서 재검색"
             static let font: UIFont = FontFamily.NanumSquareRound.bold.font(size: 14)
-            static let borderWidth: CGFloat = 0.01
             static let cornerRadius: CGFloat = 21
-            
+
             static let width: CGFloat = 120
             static let height: CGFloat = 42
         }
@@ -417,9 +412,8 @@ private extension MainMapView {
         enum Toolbar {
             static let title: String = "여기에서 재검색"
             static let font: UIFont = FontFamily.NanumSquareRound.bold.font(size: 14)
-            static let borderWidth: CGFloat = 0.01
             static let cornerRadius: CGFloat = 21
-            
+
             static let horizontalEdgeInsets: CGFloat = 20
             static let height: CGFloat = 50
         }

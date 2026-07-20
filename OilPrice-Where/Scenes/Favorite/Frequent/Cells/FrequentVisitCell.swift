@@ -155,11 +155,6 @@ private extension FrequentVisitCell {
         }
         
         enum ExpandView {
-            static let favoriteOnTintColor: UIColor = .white
-            static let favoriteOffTintColor: UIColor = Asset.Colors.mainColor.color
-            static let favoriteOnBackgroundColor: UIColor = Asset.Colors.mainColor.color
-            static let favoriteOffBackgroundColor: UIColor = .white
-            
             static let topOffset: CGFloat = 16
             static let bottomOffset: CGFloat = -16
         }
@@ -219,10 +214,6 @@ private extension FrequentVisitCell {
         }
         
         let isFavoriteStation = favorites.contains(visitStation.stationID)
-        let image = isFavoriteStation ? Asset.Images.favoriteOnIcon.image : Asset.Images.favoriteOffIcon.image
-        
-        expandView.favoriteButton.setImage(image.withRenderingMode(.alwaysTemplate), for: .normal)
-        expandView.favoriteButton.imageView?.tintColor = isFavoriteStation ? .white : Asset.Colors.mainColor.color
-        expandView.favoriteButton.backgroundColor = isFavoriteStation ? Asset.Colors.mainColor.color : .white
+        expandView.favoriteButton.applyFavoriteStyle(isFavorite: isFavoriteStation)
     }
 }

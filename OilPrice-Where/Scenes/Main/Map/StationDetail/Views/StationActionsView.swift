@@ -17,10 +17,7 @@ extension StationActionsView {
         directionButton.setTitle(distance + " 안내시작", for: .normal)
         directionButton.setTitle(distance + " 안내시작", for: .highlighted)
         
-        let favoriteImage = isFavorite ? Asset.Images.favoriteOnIcon.image : Asset.Images.favoriteOffIcon.image
-        favoriteButton.setImage(favoriteImage.withRenderingMode(.alwaysTemplate), for: .normal)
-        favoriteButton.imageView?.tintColor = isFavorite ? .white : Asset.Colors.mainColor.color
-        favoriteButton.backgroundColor = isFavorite ? Asset.Colors.mainColor.color : .white
+        favoriteButton.applyFavoriteStyle(isFavorite: isFavorite)
     }
 }
 

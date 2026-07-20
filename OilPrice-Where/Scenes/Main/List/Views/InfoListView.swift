@@ -42,7 +42,7 @@ final class InfoListView: UIView {
         $0.tag = UIConstants.SortButton.Price.tag
         $0.setTitle(UIConstants.SortButton.Price.title, for: .normal)
         $0.setTitleColor(Asset.Colors.defaultColor.color, for: .normal)
-        $0.setTitleColor(Asset.Colors.mainColor.color, for: .normal)
+        $0.setTitleColor(Asset.Colors.mainColor.color, for: .selected)
         $0.titleLabel?.font = UIConstants.SortButton.selectedFont
         $0.isSelected = true
     }
@@ -50,7 +50,7 @@ final class InfoListView: UIView {
         $0.tag = UIConstants.SortButton.Distance.tag
         $0.setTitle(UIConstants.SortButton.Distance.title, for: .normal)
         $0.setTitleColor(Asset.Colors.defaultColor.color, for: .normal)
-        $0.setTitleColor(Asset.Colors.mainColor.color, for: .normal)
+        $0.setTitleColor(Asset.Colors.mainColor.color, for: .selected)
         $0.titleLabel?.font = UIConstants.SortButton.normalFont
     }
     private let geoLogoImageView = UIImageView().then {

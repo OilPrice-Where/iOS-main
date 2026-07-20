@@ -213,10 +213,7 @@ private extension StationDetailVC {
         output.updateFavoriteButton
             .receive(on: DispatchQueue.main)
             .sink { [weak self] isFavorite in
-                let favoriteImage = isFavorite ? Asset.Images.favoriteOnIcon.image : Asset.Images.favoriteOffIcon.image
-                self?.expandView.favoriteButton.setImage(favoriteImage.withRenderingMode(.alwaysTemplate), for: .normal)
-                self?.expandView.favoriteButton.imageView?.tintColor = isFavorite ? .white : Asset.Colors.mainColor.color
-                self?.expandView.favoriteButton.backgroundColor = isFavorite ? Asset.Colors.mainColor.color : .white
+                self?.expandView.favoriteButton.applyFavoriteStyle(isFavorite: isFavorite)
             }
             .store(in: &cancellable)
         // naviTitleView
