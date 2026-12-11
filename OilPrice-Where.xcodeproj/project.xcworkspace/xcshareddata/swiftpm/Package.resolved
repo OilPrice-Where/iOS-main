@@ -204,8 +204,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/navermaps/SPM-NMapsMap",
       "state" : {
-        "branch" : "main",
-        "revision" : "606cb2df9bcffcf6df62ba00d0322965a4c730e9"
+        "revision" : "f106f929ced301c915ba840f7f613003a3afdedc",
+        "version" : "3.24.1"
       }
     },
     {
