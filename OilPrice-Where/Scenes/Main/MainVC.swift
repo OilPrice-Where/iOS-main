@@ -6,659 +6,433 @@
 //  Copyright © 2021 sangwook park. All rights reserved.
 //
 
-import CoreLocation
 import UIKit
 import Combine
-import CombineCocoa
-import NMapsMap
-import SideMenu
-import Firebase
+import CoreLocation
+import Then
+import Toast
+import SnapKit
 import FloatingPanel
+
+
 //MARK: Main Map VC
 final class MainVC: CommonViewController {
     //MARK: - Properties
-    var ref: DatabaseReference?
-    let viewModel = MainViewModel()
-    private lazy var fpc = FloatingPanelController()
-    private lazy var contentsVC = StationInfoVC() // 띄울 VC
-    private lazy var mapContainerView = MainMapView()
-    private lazy var guideView = StationInfoGuideView()
-    private var circle: NMFCircleOverlay?
-    private var noti: NSObjectProtocol?
-    var bottomOffset: CGFloat = 36
-    let emptyView = UIView().then {
+    private let viewModel: MainViewModel
+    
+    private let researchPublisher: PassthroughSubject<Void, Never> = .init()
+    private let searchBarPublisher: PassthroughSubject<SearchPOI, Never> = .init()
+    private let searchMapPublisher: PassthroughSubject<CLLocation, Never> = .init()
+    private let selectedStationPublisher: PassthroughSubject<GasStationSummary, Never> = .init()
+    
+    /// MapView
+    private let mapView = MainMapView()
+    /// 사이드 메뉴
+    /// 바텀시트
+    private let bottomSheetController = FloatingPanelController()
+    /// 주유소 상세 정보
+    private let stationDetailInfoVC: StationInfoVC
+    /// 선택된 주유소 액션 버튼 Container(`즐겨찾기`, `길 찾기`)
+    private let stationActionsView = StationActionsView()
+    
+    private var bottomOffset: CGFloat = 36
+    private let emptyView = UIView().then {
         $0.backgroundColor = .white
     }
-    lazy var sideMenu = SideMenuNavigationController(rootViewController: MenuVC()).then {
-        var set = SideMenuSettings()
-        set.statusBarEndAlpha = 0
-        set.presentationStyle = SideMenuPresentationStyle.menuSlideIn
-        set.presentationStyle.presentingEndAlpha = 0.65
-        set.menuWidth = fetchSideMenuWidth()
-        set.blurEffectStyle = nil
-        $0.leftSide = true
-        $0.settings = set
-    }
+    
     
     //MARK: - Life Cycle
-    deinit {
-        if let noti {
-            NotificationCenter.default.removeObserver(noti)
-        }
-        self.noti = nil
+    init(viewModel: MainViewModel,
+         stationInfoViewModel: StationInfoViewModel) {
+        self.viewModel = viewModel
+        self.stationDetailInfoVC = StationInfoVC(viewModel: stationInfoViewModel)
+
+        super.init(nibName: nil, bundle: nil)
+        
+        configure()
     }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
     
     override func viewDidLoad() {
         super.viewDidLoad()
         
         makeUI()
-        configure()
-        rxBind()
-        appVersionCheck()
+        bindActions()
     }
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         
-        navigationController?.navigationBar.isHidden = true
-        UIApplication.shared.statusBarUIView?.backgroundColor = .clear
+        updateUI()
     }
     
-    //MARK: - Set UI
-    private func makeUI() {
-        navigationItem.title = "주유 정보"
-        view.backgroundColor = .white
-        view.addSubview(mapContainerView)
-        
-        setupView()
-        fpc.view.addSubview(guideView)
-        fpc.view.addSubview(emptyView)
-        
-        mapContainerView.snp.makeConstraints {
-            $0.edges.equalToSuperview()
-        }
-        mapContainerView.toFavoriteButton.snp.makeConstraints {
-            $0.bottom.equalToSuperview().offset(-bottomOffset)
-            $0.right.equalTo(mapContainerView.currentLocationButton.snp.left).offset(-12)
-            $0.size.equalTo(42)
-        }
-        mapContainerView.currentLocationButton.snp.makeConstraints {
-            $0.bottom.equalToSuperview().offset(-bottomOffset)
-            $0.right.equalToSuperview().offset(-24)
-            $0.size.equalTo(42)
-        }
-        mapContainerView.researchButton.snp.makeConstraints {
-            $0.top.equalTo(view.safeAreaLayoutGuide)
-            $0.centerX.equalTo(mapContainerView.snp.centerX)
-            $0.width.equalTo(120)
-            $0.height.equalTo(42)
-        }
-        guideView.snp.makeConstraints {
-            $0.left.right.equalToSuperview()
-            $0.bottom.equalTo(view.safeAreaLayoutGuide)
-            $0.height.equalTo(82)
-        }
-        emptyView.snp.makeConstraints {
-            $0.top.equalTo(guideView.snp.bottom)
-            $0.left.right.bottom.equalToSuperview()
-        }
-        mapContainerView.searchView.snp.makeConstraints {
-            $0.top.equalTo(view.safeAreaLayoutGuide)
-            $0.left.right.equalToSuperview().inset(20)
-            $0.height.equalTo(50)
-        }
-    }
-    
-    private func updateFavoriteUI() {
-        let ids = DefaultData.shared.favoriteSubject.value
-        
-        guard let id = viewModel.selectedStation?.id else { return }
-        let image = ids.contains(id) ? Asset.Images.favoriteOnIcon.image : Asset.Images.favoriteOffIcon.image
-        
-        DispatchQueue.main.async { [weak self] in
-            self?.guideView.favoriteButton.setImage(image.withRenderingMode(.alwaysTemplate), for: .normal)
-            self?.guideView.favoriteButton.imageView?.tintColor = ids.contains(id) ? .white : Asset.Colors.mainColor.color
-            self?.guideView.favoriteButton.backgroundColor = ids.contains(id) ? Asset.Colors.mainColor.color : .white
-        }
-    }
-    
-    private func configure() {
-        mapContainerView.delegate = self
-        mapContainerView.mapView.touchDelegate = self
-        mapContainerView.mapView.addCameraDelegate(delegate: self)
-        
-        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(toSearchVC))
-        mapContainerView.searchView.addGestureRecognizer(tapGesture)
-    }
-    
-    //MARK: - Rx Binding..
-    private func rxBind() {
-        noti = NotificationCenter.default.addObserver(forName: NSNotification.Name("liveActivities"),
-                                                      object: nil,
-                                                      queue: .main) { [weak self] _ in
-            guard let location = LocationManager.shared.requestLocation else { return }
-            
-            self?.viewModel.isLiveActivities = true
-            self?.viewModel.requestLocation = location
-            self?.viewModel.input.requestStaions.send(nil)
-        }
-        
-        DefaultData.shared.completedRelay
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] key in
-                guard let owner = self,
-                      !(key == "Favorites" || key == "LocalFavorites") else {
-                    self?.updateFavoriteUI()
-                    return
-                }
-                
-                owner.reset()
-                DispatchQueue.main.async {
-                    owner.fpc.move(to: .hidden, animated: false, completion: nil)
-                }
-            }
-            .store(in: &viewModel.cancelBag)
-        
-        LocationManager.shared.$currentLocation
-            .compactMap { $0 }
-            .sink { [weak self] currentLocation in
-                guard let owner = self,
-                      owner.viewModel.requestLocation == nil else { return }
-                
-                owner.viewModel.requestLocation = currentLocation
-                owner.viewModel.input.requestStaions.send(nil)
-                
-                DispatchQueue.main.async {
-                    owner.mapContainerView.moveMap(with: currentLocation.coordinate)
-                }
-            }
-            .store(in: &viewModel.cancelBag)
-        
-        // menuButton Tapped
-        mapContainerView
-            .searchView
-            .menuButton
-            .tapPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard let owner = self else { return }
-                owner.showSideMenu()
-            }
-            .store(in: &viewModel.cancelBag)
-        
-        // toListButton Tapped
-        mapContainerView
-            .searchView
-            .listButton
-            .tapPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard let owner = self else { return }
-                owner.toListTapped()
-            }
-            .store(in: &viewModel.cancelBag)
-        
-        // researchStation Tapped
-        mapContainerView
-            .researchButton
-            .tapPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard let owner = self else { return }
-                owner.researchStation()
-            }
-            .store(in: &viewModel.cancelBag)
-        
-        // toFavoriteButton Tapped
-        mapContainerView
-            .toFavoriteButton
-            .tapPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard let owner = self else { return }
-                owner.toFavoriteTapped()
-            }
-            .store(in: &viewModel.cancelBag)
-        
-        // favoriteButton Tapped
-        guideView
-            .favoriteButton
-            .tapPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard let owner = self else { return }
-                owner.touchedFavoriteButton()
-            }
-            .store(in: &viewModel.cancelBag)
-        
-        // directionButton Tapped
-        guideView
-            .directionButton
-            .tapPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard let owner = self else { return }
-                owner.toNavigationTapped()
-            }
-            .store(in: &viewModel.cancelBag)
-        
-        mapContainerView
-            .currentLocationButton
-            .tapPublisher
-            .compactMap { LocationManager.shared.currentLocation }
-            .sink { [weak self] currentLocation  in
-                guard let owner = self else { return }
-                
-                let coordinate = currentLocation.coordinate
-                let latLng = NMGLatLng(lat: coordinate.latitude, lng: coordinate.longitude)
-                let updated = NMFCameraUpdate(scrollTo: latLng)
-                updated.animation = .easeOut
-                
-                DispatchQueue.main.async {
-                    owner.mapContainerView.mapView.moveCamera(updated)
-                }
-            }
-            .store(in: &viewModel.cancelBag)
-        
-        viewModel.output.staionResult
-            .sink { [weak self] _ in
-                guard let owner = self else { return }
-                owner.circle?.mapView = nil
-                owner.circle = owner.makeRadiusCircle(location: owner.viewModel.requestLocation)
-                owner.circle?.mapView = owner.mapContainerView.mapView
-                
-                owner.mapContainerView.showMarker(list: owner.viewModel.stations)
-                NotificationCenter.default.post(name: NSNotification.Name("stationsUpdated"),
-                                                object: nil,
-                                                userInfo: ["stations": owner.viewModel.stations])
-                
-                guard DefaultData.shared.backgroundFindSubject.value,
-                      owner.viewModel.isLiveActivities,
-                      let targetStation = LocationManager.shared.findStation,
-                      let info = LocationManager.shared.stations.first(where: { $0.id == targetStation.id }),
-                      let lat = targetStation.lat, let lng = targetStation.lng else { return }
-                
-                owner.sideMenu.dismiss(animated: false)
-                owner.viewModel.isLiveActivities = false
-                let position = NMGLatLng(lat: lat, lng: lng)
-                owner.marker(didTapMarker: position, info: info)
-                owner.mapContainerView.selectedMarker = owner.mapContainerView.markers.first(where: {
-                    guard let station = $0.userInfo["station"] as? GasStation else { return false }
-                    return station.id == targetStation.id
-                })
-                owner.mapContainerView.selectedMarker?.isSelected = true
-                
-                let update = NMFCameraUpdate(scrollTo: position, zoomTo: 15.0)
-                update.animation = .easeIn
-                owner.mapContainerView.mapView.moveCamera(update)
-                
-                owner.mapContainerView.researchButton.alpha = 0.0
-                owner.mapContainerView.researchButton.snp.updateConstraints {
-                    $0.top.equalTo(owner.view.safeAreaLayoutGuide)
-                }
-            }
-            .store(in: &viewModel.cancelBag)
-        
-        // 즐겨찾기 목록의 StationID 값과 StationView의 StationID값이 동일 하면 선택 상태로 변경
-        viewModel.output.selectedStation
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard let owner = self else { return }
-                owner.updateFavoriteUI()
-            }
-            .store(in: &viewModel.cancelBag)
-    }
-    
-    //MARK: - Override Method
     override func setNetworkSetting() {
         super.setNetworkSetting()
         
         reachability?.whenReachable = { [weak self] _ in
-            self?.viewModel.input.requestStaions.send(nil)
+            self?.researchPublisher.send(())
         }
         
         reachability?.whenUnreachable = { [weak self] _ in
-            self?.notConnect()
-            self?.viewModel.requestLocation = nil
-            LocationManager.shared.currentLocation = nil
-            self?.reset()
-            self?.mapContainerView.resetInfoWindows()
-            self?.fpc.move(to: .hidden, animated: false, completion: nil)
-        }
-    }
-    
-    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
-        super.viewWillTransition(to: size, with: coordinator)
-        
-        sideMenu.dismiss(animated: false)
-    }
-    
-    func fetchSideMenuWidth() -> CGFloat {
-        let screenWidth = UIScreen.main.bounds.width
-        return UIDevice.current.userInterfaceIdiom == .pad ? 328.0 : screenWidth * (240 / 375)
-    }
-    
-    //MARK: - User Intraction
-    private func showSideMenu() {
-        present(sideMenu, animated: true, completion: nil)
-    }
-    
-    private func toListTapped() {
-        let listVC = MainListVC()
-        listVC.delegate = self
-        listVC.viewModel = MainListViewModel(stations: viewModel.stations)
-        listVC.infoView.fetch(geoCode: viewModel.addressString)
-        navigationController?.pushViewController(listVC, animated: true)
-    }
-    
-    private func toFavoriteTapped() {
-        let tabbar = FavoriteCustomTabbarController()
-        navigationController?.pushViewController(tabbar, animated: true)
-    }
-    
-    private func researchStation(with coordinate: CLLocationCoordinate2D? = nil) {
-        var centerLocation = CLLocation(latitude: mapContainerView.mapView.latitude, longitude: mapContainerView.mapView.longitude)
-        
-        if let coordinate {
-            centerLocation = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
-        }
-        
-        mapContainerView.searchView.placeholderLabel.text = "주유소 위치를 검색해보세요."
-        mapContainerView.searchView.placeholderLabel.textColor = .systemGray3
-        mapContainerView.searchView.searchImageView.tintColor = .systemGray3
-        
-        viewModel.requestLocation = centerLocation
-        viewModel.selectedStation = nil
-        reset()
-        mapContainerView.resetInfoWindows()
-        viewModel.input.requestStaions.send(nil)
-        viewModel.cameraPosition = nil
-        
-        fpc.move(to: .hidden, animated: false) { [weak self] in
             guard let self else { return }
-            
-            self.mapContainerView.researchButton.alpha = 0.0
-            self.mapContainerView.researchButton.snp.updateConstraints {
-                $0.top.equalTo(self.view.safeAreaLayoutGuide)
-            }
+            view.hideToast()
+            let toast = Preferences.showToast(width: 240, message: "네트워크 연결 상태를 확인해주세요.", numberOfLines: 1)
+            view.showToast(toast, point: .init(x: view.center.x, y: view.safeAreaInsets.top + 78))
+            LocationManager.shared.currentLocation = nil
+            mapView.reset()
+            bottomSheetController.move(to: .hidden, animated: false, completion: nil)
         }
     }
     
-    private func touchedFavoriteButton() {
-        let event = "didTapFavoriteButton"
-        let parameters = [
-            "file": #file,
-            "function": #function,
-            "eventDate": DefaultData.shared.currentTime
-        ]
-        
-        Analytics.setUserProperty("ko", forName: "country")
-        Analytics.logEvent(event, parameters: parameters)
-        
-        let faovorites = DefaultData.shared.favoriteSubject.value
-        guard let _id = viewModel.selectedStation?.id, faovorites.count < 6 else { return }
-        let isDeleted = faovorites.contains(_id)
-        
-        guard isDeleted || (!isDeleted && faovorites.count < 5) else {
-            DispatchQueue.main.async { [weak self] in
-                self?.makeAlert(title: "최대 5개까지 추가 가능합니다", subTitle: "이전 즐겨찾기를 삭제하고 추가해주세요 !")
+    private func configure() {
+        let searchPathRepository: SearchPathRepository = TMapSearchPathRepository()
+        LocationManager.shared.setLocationManager(searchPathRepository: searchPathRepository)
+        mapView.delegate = self
+    }
+}
+
+
+//MARK: - BindActions
+private extension MainVC {
+    func bindActions() {
+        let settingsPublishers = SettingType.allCases
+            .filter { $0 != .favorites && $0 != .navigationType }
+            .map(\.notificationName)
+            .map {
+                return NotificationCenter.default
+                    .publisher(for: $0)
+                    .map { _ in }
+                    .eraseToAnyPublisher()
             }
+        
+        let output = viewModel.transform(input: .init(
+            viewDidLoad: Just(()).eraseToAnyPublisher(),
+            research: researchPublisher.eraseToAnyPublisher(),
+            searchByPOI: searchBarPublisher.eraseToAnyPublisher(),
+            searchByMap: searchMapPublisher.eraseToAnyPublisher(),
+            updatedSettings: Publishers.MergeMany(settingsPublishers).eraseToAnyPublisher(),
+            selectedStation: selectedStationPublisher.eraseToAnyPublisher(),
+            didTapDirectionStation: stationActionsView.directionButton.tapPublisher,
+            didTapFavoriteStation: stationActionsView.favoriteButton.tapPublisher
+        ))
+        
+        bindUI(output: output)
+    }
+    
+    
+    func bindUI(output: MainViewModel.Output) {
+        output.staionsResult
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] staions in
+                guard let self else { return }
+                
+                bottomSheetController.move(to: .hidden, animated: false) {
+                    self.mapView.hideResearchButtonWithAnimation()
+                }
+                
+                mapView.reset()
+                mapView.applyCircle(coordinateSystem: viewModel.requestCoordinateSystem)
+                mapView.showMarker(list: viewModel.stations)
+                mapView.hideResearchButtonWithAnimation()
+            }
+            .store(in: &cancellable)
+        // 버전 업데이트
+        output.showVersionStatus
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] versionStatus in
+                self?.showUpdateVersionAlert(versionStatus: versionStatus)
+            }
+            .store(in: &cancellable)
+        // 즐겨찾기 목록의 StationID 값과 StationView의 StationID값이 동일 하면 선택 상태로 변경
+        output.selectedStation
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] station, isFavorite in
+                guard let self else { return }
+                
+                stationDetailInfoVC.configure(station: station)
+                stationActionsView.configure(station: station, isFavorite: isFavorite)
+            }
+            .store(in: &cancellable)
+        // 길찾기
+        output.openURL
+            .receive(on: DispatchQueue.main)
+            .sink { destinationURL in
+                guard UIApplication.shared.canOpenURL(destinationURL) else {
+                    return
+                }
+                UIApplication.shared.open(destinationURL)
+            }
+            .store(in: &cancellable)
+        // 즐겨찾기 결과 메세지
+        output.showToast
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] message in
+                guard let self else {
+                    return
+                }
+                view.hideToast()
+                let toast = Preferences.showToast(width: 240, message: message, numberOfLines: 1)
+                view.showToast(toast, point: .init(x: view.center.x, y: view.safeAreaInsets.top + 78))
+            }
+            .store(in: &cancellable)
+    }
+    
+    func showUpdateVersionAlert(versionStatus: AppUpdateStatus) {
+        let alert: UIAlertController?
+        
+        switch versionStatus {
+        case .optionalUpdate(let title, let message, let appURLString):
+            alert = createOptionalUpdateAlert(title: title, message: message, appURLString: appURLString)
+            
+        case .forcedUpdate(let title, let message, let appURLString):
+            alert = createForcedUpdateAlert(title: title, message: message, appURLString: appURLString)
+            
+        default:
+            alert = nil
+        }
+        
+        if let alert {
+            present(alert, animated: true)
+        }
+    }
+    
+    private func createOptionalUpdateAlert(title: String, message: String, appURLString: String) -> UIAlertController {
+        let nextUpdateAction = UIAlertAction(title: "나중에 하기", style: .destructive)
+        let updateAction = UIAlertAction(title: "지금 업데이트 하기", style: .default) { _ in
+            self.openAppStore(urlString: appURLString)
+        }
+        
+        return UIAlertController.createAlertContoller(
+            title: title,
+            message: message,
+            actions: [nextUpdateAction, updateAction]
+        )
+    }
+    
+    private func createForcedUpdateAlert(title: String, message: String, appURLString: String) -> UIAlertController {
+        let updateAction = UIAlertAction(title: "업데이트 하기", style: .default) { _ in
+            self.openAppStore(urlString: appURLString)
+        }
+        
+        return UIAlertController.createAlertContoller(
+            title: title,
+            message: message,
+            actions: [updateAction]
+        )
+    }
+    
+    private func openAppStore(urlString: String) {
+        guard let appURL = URL(string: urlString, encodingInvalidCharacters: false),
+              UIApplication.shared.canOpenURL(appURL) else {
             return
         }
-        var newFaovorites = faovorites
-        isDeleted ? newFaovorites = newFaovorites.filter { $0 != _id } : newFaovorites.append(_id)
-        
-        DefaultData.shared.favoriteSubject.send(newFaovorites)
-        updateFavoriteUI()
-        
-        let msg = isDeleted ? "즐겨 찾는 주유소가 삭제되었습니다." : "즐겨 찾는 주유소에 추가되었습니다."
-        let lbl = Preferences.showToast(width: 240, message: msg, numberOfLines: 1)
-        view.hideToast()
-        view.showToast(lbl, position: .top)
+        UIApplication.shared.open(appURL, options: [:], completionHandler: nil)
+    }
+}
+
+
+//MARK: - SearchBarDelegate
+extension MainVC: SearchBarDelegate {
+    func search(poi: SearchPOI) {
+        searchBarPublisher.send(poi)
+        mapView.moveSearch(poi: poi)
+    }
+}
+
+
+//MARK: - MainMapViewDelegate
+extension MainVC: MainMapViewDelegate {
+    func mapView(_ mapView: MainMapView, didTapMarker station: GasStationSummary) {
+        if bottomSheetController.state == .hidden {
+            bottomSheetController.move(to: .half, animated: true, completion: nil)
+        }
+        selectedStationPublisher.send(station)
     }
     
-    private func toNavigationTapped() {
-        let event = "tap_main_navigation"
-        let parameters = [
-            "file": #file,
-            "function": #function,
-            "eventDate": DefaultData.shared.currentTime
-        ]
-        
-        Analytics.setUserProperty("ko", forName: "country")
-        Analytics.logEvent(event, parameters: parameters)
-        
-        requestDirection(station: viewModel.selectedStation)
+    func mapViewDidTapMap(_ mapView: MainMapView) {
+        guard bottomSheetController.state != .hidden else { return }
+        viewModel.beforeNAfter.before = .hidden
+        bottomSheetController.move(to: .hidden, animated: true, completion: nil)
     }
     
-    private func reset() {
-        mapContainerView.selectedMarker?.isSelected = false
-        mapContainerView.selectedMarker = nil
+    func mapViewDidTapFavorite(_ mapView: MainMapView) {
+        // 즐겨찾기가 탭으로 승격되어, 중첩 탭바를 푸시하는 대신 탭을 전환한다.
+        tabBarController?.selectedIndex = RootTabBarController.Tab.favorite.rawValue
     }
     
-    private func appVersionCheck() {
-        ref = Database.database().reference()
-        guard let _ref = ref else { return }
+    func mapViewDidTapResearch(_ mapView: MainMapView) {
+        searchMapPublisher.send(mapView.currentMapCenterLocation)
+    }
+    
+    func mapViewDidTapToolbar(_ mapView: MainMapView) {
+        let searchStorage: SearchPOIStorage = CoreDataSearchPOIStorage()
+        let searchViewModel: SearchBarViewModel = .init(searchPOIStorage: searchStorage)
+        let searchVC = SearchBarVC(viewModel: searchViewModel)
+        searchVC.delegate = self
+        navigationController?.pushViewController(searchVC, animated: true)
+    }
+    
+    func mapViewDidTapToolbarMenu(_ mapView: MainMapView) {
+        // 드로어가 사라졌으므로 설정 탭으로 보낸다.
+        // 시안의 홈 상단은 검색창 + 필터라, 이 버튼 자체는 홈 화면 작업에서 교체된다.
+        tabBarController?.selectedIndex = RootTabBarController.Tab.settings.rawValue
+    }
+    
+    func mapViewDidTapToolbarList(_ mapView: MainMapView) {
+        let visitedStationStorage: VisitedStationStorage = CoreDataVisitedStationStorage()
+        let settingStorage: SettingStorage = PlistSettingStorage()
+        let settingUseCase: SettingUseCase = SettingUseCaseImpl(storage: settingStorage)
+        let listViewModel = MainListViewModel(
+            stations: viewModel.stations,
+            settingUseCase: settingUseCase,
+            visitedStationStorage: visitedStationStorage
+        )
+        let listVC = MainListVC(viewModel: listViewModel)
+        listVC.delegate = self
+        navigationController?.pushViewController(listVC, animated: true)
+    }
+}
+
+
+//MARK: - FloatingPanel 관련
+extension MainVC: FloatingPanelControllerDelegate {
+    //MARK: Delegate
+    func floatingPanel(_ bottomSheetController: FloatingPanelController, layoutFor size: CGSize) -> FloatingPanelLayout {
+        return MyFloatingPanelLayout()
+    }
+    
+    func floatingPanelWillBeginDragging(_ bottomSheetController: FloatingPanelController) {
+        viewModel.beforeNAfter = (bottomSheetController.state, viewModel.beforeNAfter.after)
+        guard bottomSheetController.state == .half else { return }
+        viewModel.location = mapView.currentMapCenterLocation
+        viewModel.zoomLevel = mapView.currentZoomLevel
+    }
+    
+    func isZoomInStation(isHidden: Bool) {
+        stationActionsView.isHidden = bottomSheetController.state == .hidden
+        emptyView.isHidden = bottomSheetController.state == .hidden
+        mapView.setHidden(isHidden)
+    }
+    
+    func floatingPanelDidChangeState(_ bottomSheetController: FloatingPanelController) {
+        bottomAnimation(state: bottomSheetController.state)
+        isZoomInStation(isHidden: bottomSheetController.state == .full)
         
-        let data = _ref.child("version")
+        let halfHeight = view.safeAreaInsets.bottom + 180.0
+        let fullHeight = view.safeAreaInsets.bottom + 450.0
+        let bottomInset = bottomSheetController.state == .hidden ? .zero : bottomSheetController.state == .half ? halfHeight : fullHeight
+        mapView.setContentBottom(inset: bottomInset)
         
-        data.observeSingleEvent(of: .value, with: { [weak self] snapshot in
-            guard let versionData = snapshot.value as? NSDictionary,
-                  let versionDic = versionData as? [String: String],
-                  let lastest_version_code = versionDic["lastest_version_code"],
-                  let lastest_version_name = versionDic["lastest_version_name"],
-                  let minimum_version_code = versionDic["minimum_version_code"],
-                  let minimum_version_name = versionDic["minimum_version_name"]
-            else { return }
+        switch bottomSheetController.state {
+        case .hidden:
+            mapView.resetSelectedMarker()
+        case .half:
+            guard viewModel.beforeNAfter.before == .full else {
+                return
+            }
+            if let centerLocation = viewModel.location {
+                mapView.moveMap(
+                    scrollTo: centerLocation.coordinate,
+                    zoomTo: viewModel.zoomLevel,
+                    animation: .easeIn
+                )
+            }
+        case .full:
+            if let station = viewModel.selectedStation {
+                mapView.moveMap(
+                    scrollTo: station.coordinate.location.coordinate,
+                    zoomTo: 15.0,
+                    animation: .linear
+                )
+            }
             
-            let versionDbData = DbVersionData(lastest_version_code: lastest_version_code,
-                                              lastest_version_name: lastest_version_name,
-                                              minimum_version_code: minimum_version_code,
-                                              minimum_version_name: minimum_version_name)
-            
-            self?.checkUpdateVersion(dbdata: versionDbData)
-        })
-    }
-    
-    private func makeRadiusCircle(location: CLLocation?) -> NMFCircleOverlay? {
-        guard let _location = location else { return nil }
-        let center = NMGLatLng(from: _location.coordinate)
-        
-        let circle = NMFCircleOverlay(center, radius: 5000.0, fill: .clear)
-        circle.outlineColor = .systemBlue
-        circle.outlineWidth = 1
-        return circle
+            stationDetailInfoVC.requestStationDetail(id: viewModel.selectedStation?.stationID)
+        default:
+            break
+        }
     }
     
     private func bottomAnimation(state: FloatingPanelState) {
         guard (state == .hidden && bottomOffset != 36.0) ||
                 ((state == .half || state == .full) && bottomOffset != 192.0) else { return }
         
-        let animator = UIViewPropertyAnimator(duration: 0.2, curve: .easeInOut)
-        
         bottomOffset = state == .hidden ? 36.0 : 192.0
-        
         let resultBottomOffset = bottomOffset + view.safeAreaInsets.bottom
         
-        animator.addAnimations {
-            self.mapContainerView.toFavoriteButton.snp.updateConstraints {
-                $0.bottom.equalToSuperview().offset(-resultBottomOffset)
-            }
-            self.mapContainerView.currentLocationButton.snp.updateConstraints {
-                $0.bottom.equalToSuperview().offset(-resultBottomOffset)
-            }
-            
-            self.view.layoutIfNeeded()
-        }
-        
-        animator.startAnimation()
-    }
-    
-    @objc
-    private func toSearchVC() {
-        let searchVC = SearchBarVC()
-        searchVC.delegate = self
-        navigationController?.pushViewController(searchVC, animated: true)
+        mapView.updatePostionBottomButtons(bottomOffset: resultBottomOffset)
     }
 }
 
-//MARK: - Search 관련
-extension MainVC: SearchBarDelegate {
-    func fetch(name: String?, coordinate: CLLocationCoordinate2D?) {
-        guard let name, let coordinate else { return }
-        
-        mapContainerView.moveMap(with: coordinate)
-        researchStation(with: coordinate)
-        
-        mapContainerView.searchView.placeholderLabel.text = name
-        mapContainerView.searchView.placeholderLabel.textColor = .black
-        mapContainerView.searchView.searchImageView.tintColor = .black
-    }
-}
-
-//MARK: - NaverMap 관련
-extension MainVC: MainMapViewDelegate {
-    func marker(didTapMarker: NMGLatLng, info: GasStation) {
-        if fpc.state == .hidden { fpc.move(to: .half, animated: true, completion: nil) }
-        
-        contentsVC.stationInfoView.configure(info)
-        viewModel.selectedStation = info
-        
-        let distance = info.distance < 1000 ? "\(Int(info.distance))m" : String(format: "%.1fkm", info.distance / 1000)
-        guideView.directionButton.setTitle(distance + " 안내시작", for: .normal)
-        guideView.directionButton.setTitle(distance + " 안내시작", for: .highlighted)
-    }
-}
-
-extension MainVC: NMFMapViewCameraDelegate {
-    func mapView(_ mapView: NMFMapView, cameraDidChangeByReason reason: Int, animated: Bool) {
-        guard animated && reason == -1 else { return }
-        
-        let centerLocation = CLLocation(latitude: mapView.latitude, longitude: mapView.longitude)
-        guard let distance = viewModel.requestLocation?.distance(from: centerLocation), distance > 2000 else { return }
-        
-        let animator = UIViewPropertyAnimator(duration: 0.25, curve: .easeInOut)
-        
-        animator.addAnimations {
-            self.mapContainerView.researchButton.alpha = 1.0
-            self.mapContainerView.researchButton.snp.updateConstraints {
-                $0.top.equalTo(self.view.safeAreaLayoutGuide).offset(68)
-            }
-            
-            self.view.layoutIfNeeded()
-        }
-        
-        animator.startAnimation()
-    }
-}
-
-extension MainVC: NMFMapViewTouchDelegate {
-    func mapView(_ mapView: NMFMapView, didTapMap latlng: NMGLatLng, point: CGPoint) {
-        guard fpc.state != .hidden else { return }
-        reset()
-        viewModel.beforeNAfter.before = .hidden
-        fpc.move(to: .hidden, animated: true, completion: nil)
-    }
-}
-
-//MARK: - FloatingPanel 관련
-extension MainVC: FloatingPanelControllerDelegate {
-    func setupView() {
-        fpc.contentMode = .fitToBounds
-        fpc.changePanelStyle() // panel 스타일 변경 (대신 bar UI가 사라지므로 따로 넣어주어야함)
-        fpc.delegate = self
-        fpc.set(contentViewController: contentsVC) // floating panel에 삽입할 것
-        fpc.addPanel(toParent: self) // fpc를 관리하는 UIViewController
-        fpc.layout = MyFloatingPanelLayout()
-        fpc.invalidateLayout() // if needed
-        fpc.show()
-    }
-    
-    //MARK: Delegate
-    func floatingPanel(_ fpc: FloatingPanelController, layoutFor size: CGSize) -> FloatingPanelLayout {
-        return MyFloatingPanelLayout()
-    }
-    
-    func floatingPanelWillBeginDragging(_ fpc: FloatingPanelController) {
-        viewModel.beforeNAfter = (fpc.state, viewModel.beforeNAfter.after)
-        
-        guard fpc.state == .half else { return }
-        viewModel.cameraPosition = mapContainerView.mapView.cameraPosition
-    }
-    
-    func isZoomInStation(isHidden: Bool) {
-        guideView.isHidden = fpc.state == .hidden
-        emptyView.isHidden = fpc.state == .hidden
-        mapContainerView.plusView.isHidden = isHidden
-        mapContainerView.searchView.isHidden = isHidden
-        mapContainerView.researchButton.isHidden = isHidden
-        mapContainerView.toFavoriteButton.isHidden = isHidden
-        mapContainerView.currentLocationButton.isHidden = isHidden
-    }
-    
-    func floatingPanelDidChangeState(_ fpc: FloatingPanelController) {
-        bottomAnimation(state: fpc.state)
-        isZoomInStation(isHidden: fpc.state == .full)
-        
-        let halfHeight = view.safeAreaInsets.bottom + 180.0
-        let fullHeight = view.safeAreaInsets.bottom + 422.0
-        mapContainerView.mapView.contentInset.bottom = fpc.state == .hidden ? .zero : fpc.state == .half ? halfHeight : fullHeight
-        
-        switch fpc.state {
-        case .hidden:
-            reset()
-        case .half:
-            guard viewModel.beforeNAfter.before == .full, let position = viewModel.cameraPosition else { return }
-            let update = NMFCameraUpdate(position: position)
-            update.animation = .easeIn
-            mapContainerView.mapView.moveCamera(update)
-        case .full:
-            if let station = viewModel.selectedStation {
-                let position = NMGTm128(x: station.katecX, y: station.katecY).toLatLng()
-                let cameraUpdated = NMFCameraUpdate(position: NMFCameraPosition.init(position, zoom: 15.0))
-                cameraUpdated.animation = .linear
-                mapContainerView.mapView.moveCamera(cameraUpdated)
-            }
-            
-            guard let station = viewModel.selectedStation, station.id != contentsVC.station?.id else { return }
-            
-            viewModel.requestStationsInfo(id: station.id) { [weak self] result in
-                guard let self = self else { return }
-                
-                switch result {
-                case .success(let resp):
-                    guard let ret = try? resp.map(InformationOilStationResult.self),
-                          let information = ret.result?.allPriceList?.first else { return }
-                    self.contentsVC.station = information
-                case .failure(let error):
-                    LogUtil.e(error)
-                }
-            }
-        default:
-            break
-        }
-    }
-}
-
-//MARK: - List 관련
+//MARK: - MainListVCDelegate
 extension MainVC: MainListVCDelegate {
-    func touchedCell(info: GasStation) {
-        let position = NMGTm128(x: info.katecX, y: info.katecY).toLatLng()
-        marker(didTapMarker: position, info: info)
-        
-        mapContainerView.selectedMarker = mapContainerView.markers.first(where: {
-            guard let station = $0.userInfo["station"] as? GasStation else { return false }
-            return station.id == info.id
-        })
-        mapContainerView.selectedMarker?.isSelected = true
-        let update = NMFCameraUpdate(scrollTo: position, zoomTo: 15.0)
-        update.animation = .easeIn
-        mapContainerView.mapView.moveCamera(update)
-        
-        self.mapContainerView.researchButton.alpha = 0.0
-        mapContainerView.researchButton.snp.updateConstraints {
-            $0.top.equalTo(view.safeAreaLayoutGuide)
-        }
+    func touchedCell(info: GasStationSummary) {
+        mapView(mapView, didTapMarker: info)
+        mapView.moveMarker(station: info)
     }
 }
 
+
+//MARK: - Set UI
+private extension MainVC {
+    enum UIConstants {
+        enum Navigation {
+            static let title: String = "주유 정보"
+        }
+        
+        enum StationActionView {
+            static let height: CGFloat = 82
+        }
+    }
+    
+    func makeUI() {
+        configureUI()
+        setConstraints()
+    }
+    
+    func updateUI() {
+        navigationController?.navigationBar.isHidden = true
+        UIApplication.shared.statusBarUIView?.backgroundColor = .clear
+    }
+    
+    func configureUI() {
+        navigationItem.title = UIConstants.Navigation.title
+        view.backgroundColor = .white
+        view.addSubview(mapView)
+        
+        configureBottomSheet()
+    }
+    
+    func configureBottomSheet() {
+        bottomSheetController.view.addSubview(stationActionsView)
+        bottomSheetController.view.addSubview(emptyView)
+        
+        bottomSheetController.contentMode = .fitToBounds
+        bottomSheetController.changePanelStyle() // panel 스타일 변경 (대신 bar UI가 사라지므로 따로 넣어주어야함)
+        bottomSheetController.delegate = self
+        bottomSheetController.set(contentViewController: stationDetailInfoVC) // floating panel에 삽입할 것
+        bottomSheetController.addPanel(toParent: self) // bottomSheetController를 관리하는 UIViewController
+        bottomSheetController.layout = MyFloatingPanelLayout()
+        bottomSheetController.invalidateLayout() // if needed
+        bottomSheetController.show()
+    }
+    
+    func setConstraints() {
+        mapView.snp.makeConstraints {
+            $0.edges.equalToSuperview()
+        }
+        stationActionsView.snp.makeConstraints {
+            $0.horizontalEdges.equalToSuperview()
+            $0.bottom.equalTo(view.safeAreaLayoutGuide)
+            $0.height.equalTo(UIConstants.StationActionView.height)
+        }
+        emptyView.snp.makeConstraints {
+            $0.top.equalTo(stationActionsView.snp.bottom)
+            $0.horizontalEdges.equalToSuperview()
+            $0.bottom.equalToSuperview()
+        }
+    }
+}

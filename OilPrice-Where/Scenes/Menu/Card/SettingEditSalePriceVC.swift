@@ -16,7 +16,7 @@ final class SettingEditSalePriceVC: CommonViewController {
         $0.delegate = self
         $0.dataSource = self
         $0.backgroundColor = .clear
-        $0.decelerationRate = UIScrollViewDecelerationRateFast
+        $0.decelerationRate = UIScrollView.DecelerationRate.fast
         $0.alwaysBounceHorizontal = false
         $0.allowsMultipleSelection = false
         $0.showsVerticalScrollIndicator = false
@@ -83,12 +83,12 @@ extension SettingEditSalePriceVC: UICollectionViewDataSource, UICollectionViewDe
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withType: CardCollectionViewCell.self, indexPath: indexPath)
+        let cell: CardCollectionViewCell = collectionView.dequeueReusableCell(for: indexPath)
         
         let gradientLayer = CAGradientLayer()
         gradientLayer.frame = cell.bounds
-        gradientLayer.colors = [viewModel.tColors[indexPath.row].cgColor,
-                                viewModel.bColors[indexPath.row].cgColor]
+//        gradientLayer.colors = [viewModel.tColors[indexPath.row].cgColor,
+//                                viewModel.bColors[indexPath.row].cgColor]
         gradientLayer.startPoint = CGPoint(x: 0.0, y: 0.0)
         gradientLayer.endPoint = CGPoint(x: 1.0, y: 1.0)
         cell.containerView.layer.insertSublayer(gradientLayer, at: 0)

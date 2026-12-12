@@ -10,7 +10,8 @@ import UIKit
 import Then
 import SnapKit
 
-class EditCardNameTableViewCell: UITableViewCell {
+
+final class EditCardNameTableViewCell: UITableViewCell {
     // Properties
     private let nameLabel = UILabel().then {
         $0.text = "카드 별칭"
@@ -26,7 +27,7 @@ class EditCardNameTableViewCell: UITableViewCell {
     }
     
     // Initializer
-    override init(style: UITableViewCellStyle, reuseIdentifier: String?) {
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         
         makeUI()
