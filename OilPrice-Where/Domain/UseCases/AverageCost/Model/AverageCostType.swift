@@ -15,3 +15,20 @@ enum AverageCostType: String, CaseIterable {
     case premium = "premiumCost"
     case lpg = "lpgCost"
 }
+
+
+extension AverageCostType {
+    /// 화면에 표시할 유종명
+    var displayName: String {
+        switch self {
+        case .gasolin:
+            return "휘발유"
+        case .diesel:
+            return "경유"
+        case .premium:
+            return "고급휘발유"
+        case .lpg:
+            return "LPG"
+        }
+    }
+}

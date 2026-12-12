@@ -34,10 +34,10 @@ final class GasStationDirectionView: UIView {
     // Properties
     private let logoImageView = UIImageView().then {
         $0.image = UIConstants.LogoImageView.image
-        $0.tintColor = .white
+        $0.tintColor = Asset.Colors.textOnBrand.color
     }
     private let titleLabel = UILabel().then {
-        $0.textColor = .white
+        $0.textColor = Asset.Colors.textOnBrand.color
         $0.textAlignment = .left
         $0.font = UIConstants.TitleLabel.font
     }
@@ -59,7 +59,7 @@ final class GasStationDirectionView: UIView {
 private extension GasStationDirectionView {
     enum UIConstants {
         enum TitleLabel {
-            static let font: UIFont = FontFamily.NanumSquareRound.regular.font(size: 18)
+            static let font: UIFont = AppFont.callout
 
             static let centerXOffset: CGFloat = 14.5
         }
@@ -79,11 +79,8 @@ private extension GasStationDirectionView {
     }
     
     func configureUI() {
-        backgroundColor = Asset.Colors.mainColor.color
-        
-        layer.borderWidth = 1.0
-        layer.borderColor = Asset.Colors.mainColor.color.cgColor
-        layer.cornerRadius = 5
+        backgroundColor = Asset.Colors.brandPrimary.color
+        layer.cornerRadius = AppRadius.sm
         
         addSubview(logoImageView)
         addSubview(titleLabel)

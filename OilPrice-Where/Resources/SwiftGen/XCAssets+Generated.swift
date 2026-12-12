@@ -8,6 +8,9 @@
 #elseif os(tvOS) || os(watchOS)
   import UIKit
 #endif
+#if canImport(SwiftUI)
+  import SwiftUI
+#endif
 
 // Deprecated typealiases
 @available(*, deprecated, renamed: "ColorAsset.Color", message: "This typealias will be removed in SwiftGen 7.0")
@@ -22,13 +25,32 @@ internal typealias AssetImageTypeAlias = ImageAsset.Image
 // swiftlint:disable identifier_name line_length nesting type_body_length type_name
 internal enum Asset {
   internal enum Colors {
+    internal static let borderStrong = ColorAsset(name: "BorderStrong")
+    internal static let borderSubtle = ColorAsset(name: "BorderSubtle")
+    internal static let brandGradientEnd = ColorAsset(name: "BrandGradientEnd")
+    internal static let brandGradientStart = ColorAsset(name: "BrandGradientStart")
+    internal static let brandPrimary = ColorAsset(name: "BrandPrimary")
+    internal static let brandTint = ColorAsset(name: "BrandTint")
     internal static let darkMain = ColorAsset(name: "DarkMain")
     internal static let darkModeImageColor = ColorAsset(name: "DarkModeImageColor")
     internal static let darkRefresh = ColorAsset(name: "DarkRefresh")
     internal static let defaultColor = ColorAsset(name: "DefaultColor")
     internal static let mainColor = ColorAsset(name: "MainColor")
     internal static let mainColorAny = ColorAsset(name: "MainColorAny")
+    internal static let priceHigh = ColorAsset(name: "PriceHigh")
+    internal static let priceLow = ColorAsset(name: "PriceLow")
+    internal static let priceLowTint = ColorAsset(name: "PriceLowTint")
+    internal static let priceMid = ColorAsset(name: "PriceMid")
+    internal static let stateDisabled = ColorAsset(name: "StateDisabled")
+    internal static let stateStar = ColorAsset(name: "StateStar")
+    internal static let surfaceBackground = ColorAsset(name: "SurfaceBackground")
+    internal static let surfaceCard = ColorAsset(name: "SurfaceCard")
     internal static let tableViewBackground = ColorAsset(name: "TableViewBackground")
+    internal static let textOnBrand = ColorAsset(name: "TextOnBrand")
+    internal static let textPrimary = ColorAsset(name: "TextPrimary")
+    internal static let textQuaternary = ColorAsset(name: "TextQuaternary")
+    internal static let textSecondary = ColorAsset(name: "TextSecondary")
+    internal static let textTertiary = ColorAsset(name: "TextTertiary")
   }
   internal enum Images {
     internal static let _1pxDot = ImageAsset(name: "1px_dot")
@@ -52,6 +74,7 @@ internal enum Asset {
     internal static let close = ImageAsset(name: "close")
     internal static let currentLocationButton = ImageAsset(name: "currentLocationButton")
     internal static let dieselImage = ImageAsset(name: "dieselImage")
+    internal static let dropTheClothes = ImageAsset(name: "drop-the-clothes")
     internal static let favoriteIcon = ImageAsset(name: "favorite-icon")
     internal static let favoriteOffIcon = ImageAsset(name: "favoriteOffIcon")
     internal static let favoriteOnIcon = ImageAsset(name: "favoriteOnIcon")
@@ -63,6 +86,7 @@ internal enum Asset {
     internal static let gasolinImage = ImageAsset(name: "gasolinImage")
     internal static let geoIcon = ImageAsset(name: "geoIcon")
     internal static let github = ImageAsset(name: "github")
+    internal static let godLife = ImageAsset(name: "god-life")
     internal static let leftIcon = ImageAsset(name: "leftIcon")
     internal static let listIcon = ImageAsset(name: "list-icon")
     internal static let listButton = ImageAsset(name: "listButton")
@@ -117,6 +141,13 @@ internal final class ColorAsset {
   }
   #endif
 
+  #if canImport(SwiftUI)
+  @available(iOS 13.0, tvOS 13.0, watchOS 6.0, macOS 10.15, *)
+  internal private(set) lazy var swiftUIColor: SwiftUI.Color = {
+    SwiftUI.Color(asset: self)
+  }()
+  #endif
+
   fileprivate init(name: String) {
     self.name = name
   }
@@ -135,6 +166,16 @@ internal extension ColorAsset.Color {
     #endif
   }
 }
+
+#if canImport(SwiftUI)
+@available(iOS 13.0, tvOS 13.0, watchOS 6.0, macOS 10.15, *)
+internal extension SwiftUI.Color {
+  init(asset: ColorAsset) {
+    let bundle = BundleToken.bundle
+    self.init(asset.name, bundle: bundle)
+  }
+}
+#endif
 
 internal struct ImageAsset {
   internal fileprivate(set) var name: String
@@ -172,6 +213,13 @@ internal struct ImageAsset {
     return result
   }
   #endif
+
+  #if canImport(SwiftUI)
+  @available(iOS 13.0, tvOS 13.0, watchOS 6.0, macOS 10.15, *)
+  internal var swiftUIImage: SwiftUI.Image {
+    SwiftUI.Image(asset: self)
+  }
+  #endif
 }
 
 internal extension ImageAsset.Image {
@@ -189,6 +237,26 @@ internal extension ImageAsset.Image {
     #endif
   }
 }
+
+#if canImport(SwiftUI)
+@available(iOS 13.0, tvOS 13.0, watchOS 6.0, macOS 10.15, *)
+internal extension SwiftUI.Image {
+  init(asset: ImageAsset) {
+    let bundle = BundleToken.bundle
+    self.init(asset.name, bundle: bundle)
+  }
+
+  init(asset: ImageAsset, label: Text) {
+    let bundle = BundleToken.bundle
+    self.init(asset.name, bundle: bundle, label: label)
+  }
+
+  init(decorative asset: ImageAsset) {
+    let bundle = BundleToken.bundle
+    self.init(decorative: asset.name, bundle: bundle)
+  }
+}
+#endif
 
 // swiftlint:disable convenience_type
 private final class BundleToken {

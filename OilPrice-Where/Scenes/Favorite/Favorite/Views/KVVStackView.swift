@@ -45,12 +45,12 @@ private extension KVVStackView {
         
         enum KeyLabel {
             static let font: UIFont = FontFamily.NanumSquareRound.regular.font(size: 10)
-            
-            static let height: CGFloat = 30
-        }
-        
-        enum ValueImageView {
+
             static let height: CGFloat = 14
+        }
+
+        enum ValueImageView {
+            static let height: CGFloat = 30
         }
     }
     
@@ -71,10 +71,10 @@ private extension KVVStackView {
     
     func setConstraints() {
         valueImageView.snp.makeConstraints {
-            $0.height.equalTo(UIConstants.KeyLabel.height)
+            $0.height.equalTo(UIConstants.ValueImageView.height)
         }
         keyLabel.snp.makeConstraints {
-            $0.height.equalTo(UIConstants.ValueImageView.height)
+            $0.height.equalTo(UIConstants.KeyLabel.height)
         }
     }
 }

@@ -16,7 +16,8 @@ let appSettings: Settings = .settings(
         "CODE_SIGN_STYLE": "Automatic",
         "DEVELOPMENT_TEAM": "3ZS2532XM8",
         "MARKETING_VERSION": "2.9.4",
-        "CURRENT_PROJECT_VERSION": "1",
+        "CURRENT_PROJECT_VERSION": "4",
+        "OTHER_LDFLAGS": "$(inherited) -ObjC",
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
     ],
     configurations: [
@@ -33,7 +34,7 @@ let appTests: Target = .target(
     destinations: .iOS,
     product: .unitTests,
     bundleId: "com.OilPriceWhere.wheregasolineTests",
-    deploymentTargets: .iOS("18.0"),
+    deploymentTargets: .iOS("17.0"),
     infoPlist: .default,
     sources: ["OilPrice-Where/Tests/**"],
     resources: [],
@@ -46,7 +47,7 @@ let app: Target = .target(
     destinations: .iOS,
     product: .app,
     bundleId: "$(X_BUNDLE_ID)",
-    deploymentTargets: .iOS("18.0"),
+    deploymentTargets: .iOS("17.0"),
     infoPlist: .file(path: "OilPrice-Where/SupportFiles/Info.plist"),
     sources: [
         .glob("OilPrice-Where/**", excluding: ["OilPrice-Where/Tests/**"])
@@ -55,11 +56,12 @@ let app: Target = .target(
         "OilPrice-Where/Resources/**",
         "OilPrice-Where/SupportFiles/GoogleService-Info.plist",
         "OilPrice-Where/SupportFiles/UserInfo.plist",
-        "AppSettings.plist",
+        "OilPrice-Where/SupportFiles/AppSettings.plist",
     ],
     entitlements: .file(path: "OilPrice-Where/Entitlements/OilPrice-Where.entitlements"),
     dependencies: [
-        .xcframework(path: "TMap/TMapSDK.xcframework", status: .required),
+        .xcframework(path: "Libraries/TMapSDK.xcframework", status: .required),
+        .xcframework(path: "Libraries/VSMSDK.xcframework", status: .required),
         .external(name: "SnapKit"),
         .external(name: "Moya"),
         .external(name: "Toast"),

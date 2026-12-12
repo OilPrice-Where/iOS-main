@@ -27,7 +27,7 @@ let package = Package(
         .package(url: "https://github.com/scenee/FloatingPanel", exact: "2.8.6"),
         .package(url: "https://github.com/jonkykong/SideMenu", exact: "6.5.0"),
         .package(url: "https://github.com/devxoul/Then", exact: "3.0.0"),
-        .package(url: "https://github.com/navermaps/SPM-NMapsMap", branch: "main"),
+        .package(url: "https://github.com/navermaps/SPM-NMapsMap", from: "3.21.0"),
         .package(url: "https://github.com/kakao/kakao-ios-sdk", branch: "master")
     ]
 )

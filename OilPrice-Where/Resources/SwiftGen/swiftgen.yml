@@ -57,6 +57,10 @@
 ## For more info, use `swiftgen config doc` to open the full documentation on GitHub.
 ## https://github.com/SwiftGen/SwiftGen/tree/6.5.1/Documentation/
 
+# 아래 input/output 경로는 이 설정 파일 위치가 아니라 레포 루트 기준이다.
+input_dir: ../../..
+output_dir: ../../..
+
 xcassets:
   inputs:
     - OilPrice-Where/Resources/Assets/Images.xcassets

@@ -14,6 +14,8 @@ enum SettingType: CaseIterable {
     case findBrands
     case navigationType
     case favorites
+    /// 주변 주유소 검색 반경 (미터)
+    case searchDistance
 }
 
 
@@ -28,6 +30,8 @@ extension SettingType {
             return "NaviType"
         case .favorites:
             return "Favorites"
+        case .searchDistance:
+            return "SearchDistance"
         }
     }
     
@@ -50,6 +54,8 @@ extension SettingType {
             return "kakao"
         case .favorites:
             return [String]()
+        case .searchDistance:
+            return SearchDistance.five.meters
         }
     }
 }

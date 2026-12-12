@@ -12,7 +12,6 @@ import CoreLocation
 import Then
 import Toast
 import SnapKit
-import SideMenu
 import FloatingPanel
 
 
@@ -29,7 +28,6 @@ final class MainVC: CommonViewController {
     /// MapView
     private let mapView = MainMapView()
     /// 사이드 메뉴
-    private let sideMenu: SideMenuNavigationController
     /// 바텀시트
     private let bottomSheetController = FloatingPanelController()
     /// 주유소 상세 정보
@@ -45,13 +43,10 @@ final class MainVC: CommonViewController {
     
     //MARK: - Life Cycle
     init(viewModel: MainViewModel,
-         menuViewModel: MenuViewModel,
          stationInfoViewModel: StationInfoViewModel) {
         self.viewModel = viewModel
         self.stationDetailInfoVC = StationInfoVC(viewModel: stationInfoViewModel)
-        let menuVC = MenuVC(viewModel: menuViewModel)
-        self.sideMenu = SideMenuNavigationController(rootViewController: menuVC)
- 
+
         super.init(nibName: nil, bundle: nil)
         
         configure()
@@ -73,12 +68,6 @@ final class MainVC: CommonViewController {
         super.viewWillAppear(animated)
         
         updateUI()
-    }
-    
-    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
-        super.viewWillTransition(to: size, with: coordinator)
-        
-        sideMenu.dismiss(animated: false)
     }
     
     override func setNetworkSetting() {
@@ -271,8 +260,8 @@ extension MainVC: MainMapViewDelegate {
     }
     
     func mapViewDidTapFavorite(_ mapView: MainMapView) {
-        let tabbar = FavoriteTabbarController()
-        navigationController?.pushViewController(tabbar, animated: true)
+        // 즐겨찾기가 탭으로 승격되어, 중첩 탭바를 푸시하는 대신 탭을 전환한다.
+        tabBarController?.selectedIndex = RootTabBarController.Tab.favorite.rawValue
     }
     
     func mapViewDidTapResearch(_ mapView: MainMapView) {
@@ -288,7 +277,9 @@ extension MainVC: MainMapViewDelegate {
     }
     
     func mapViewDidTapToolbarMenu(_ mapView: MainMapView) {
-        present(sideMenu, animated: true, completion: nil)
+        // 드로어가 사라졌으므로 설정 탭으로 보낸다.
+        // 시안의 홈 상단은 검색창 + 필터라, 이 버튼 자체는 홈 화면 작업에서 교체된다.
+        tabBarController?.selectedIndex = RootTabBarController.Tab.settings.rawValue
     }
     
     func mapViewDidTapToolbarList(_ mapView: MainMapView) {
@@ -392,11 +383,6 @@ private extension MainVC {
             static let title: String = "주유 정보"
         }
         
-        enum SideMenu {
-            static let presentingEndAlpha = 0.65
-            static let width = UIDevice.current.userInterfaceIdiom == .pad ? 328.0 : UIScreen.screenWidth * (240 / 375)
-        }
-        
         enum StationActionView {
             static let height: CGFloat = 82
         }
@@ -417,21 +403,7 @@ private extension MainVC {
         view.backgroundColor = .white
         view.addSubview(mapView)
         
-        configureMenu()
         configureBottomSheet()
-    }
-    
-    func configureMenu() {
-        sideMenu.leftSide = true
-        sideMenu.settings = {
-            var settings = SideMenuSettings()
-            settings.statusBarEndAlpha = .zero
-            settings.presentationStyle = SideMenuPresentationStyle.menuSlideIn
-            settings.presentationStyle.presentingEndAlpha = UIConstants.SideMenu.presentingEndAlpha
-            settings.menuWidth = UIConstants.SideMenu.width
-            settings.blurEffectStyle = nil
-            return settings
-        }()
     }
     
     func configureBottomSheet() {

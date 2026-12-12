@@ -7,15 +7,11 @@
 //
 
 import Foundation
-#if RELEASE
 import TMapSDK
-#endif
 
 
 final class TMapSearchPathRepository: SearchPathRepository {
-#if RELEASE
     private let pathData = TMapPathData()
-#endif
     
     
     init() {

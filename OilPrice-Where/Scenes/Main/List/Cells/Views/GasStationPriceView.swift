@@ -12,9 +12,12 @@ import SnapKit
 
 
 extension GasStationPriceView {
-    func configure(fuelType type: FuelType, station info: GasStationSummary) {
+    func configure(fuelType type: FuelType,
+                   station info: GasStationSummary,
+                   priceLevel: PriceLevel) {
         typeLabel.text = type.displayName
         priceLabel.text = info.price.decimalNumber
+        priceLabel.textColor = priceLevel.color
     }
 }
 
@@ -23,13 +26,13 @@ extension GasStationPriceView {
 final class GasStationPriceView: UIView {
     //MARK: - Properties
     private let typeLabel = UILabel().then {
-        $0.font = UIConstants.PriceLabel.font
-        $0.textColor = .lightGray
+        $0.font = UIConstants.TypeLabel.font
+        $0.textColor = Asset.Colors.textSecondary.color
         $0.textAlignment = .right
         $0.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
     }
     private let priceLabel = UILabel().then {
-        $0.font = UIConstants.TypeLabel.font
+        $0.font = UIConstants.PriceLabel.font
         $0.textAlignment = .right
         $0.setContentHuggingPriority(.defaultHigh, for: .horizontal)
     }
@@ -52,16 +55,16 @@ final class GasStationPriceView: UIView {
 private extension GasStationPriceView {
     enum UIConstants {
         enum PriceLabel {
-            static let font = FontFamily.NanumSquareRound.bold.font(size: 14)
-            
-            static let rightOffset: CGFloat = -16
+            static let font = AppFont.priceLarge
+
+            static let rightOffset: CGFloat = -AppSpacing.lg
             static let height: CGFloat = 47
         }
-        
+
         enum TypeLabel {
-            static let font = FontFamily.NanumSquareRound.extraBold.font(size: 33)
-            
-            static let rightOffset: CGFloat = -5
+            static let font = AppFont.callout
+
+            static let rightOffset: CGFloat = -AppSpacing.xs
             static let centerYOffset: CGFloat = 4
         }
     }

@@ -12,10 +12,13 @@ import SnapKit
 
 
 extension GasStationView {
-    func configure(fuelType type: FuelType, station: GasStationSummary, isFavoriteStation: Bool) {
+    func configure(fuelType type: FuelType,
+                   station: GasStationSummary,
+                   priceLevel: PriceLevel,
+                   isFavoriteStation: Bool) {
         titleView.configure(title: station)
-        
-        bottomView.configure(fuelType: type, station: station)
+
+        bottomView.configure(fuelType: type, station: station, priceLevel: priceLevel)
         updateFavoriteUI(isFavoriteStation: isFavoriteStation)
     }
 }
@@ -55,12 +58,7 @@ extension GasStationView {
     func updateFavoriteUI(isFavoriteStation: Bool? = nil) {
         let isFavorite = isFavoriteStation ?? !favoriteButton.isSelected
         favoriteButton.isSelected = isFavorite
-        let favoriteImage = isFavorite ? UIConstants.FavoriteButton.favoriteOnIcon : UIConstants.FavoriteButton.favoriteOffIcon
-        favoriteButton.setImage(favoriteImage, for: .normal)
-        let favoriteTintColor = isFavorite ? UIConstants.FavoriteButton.favoriteOnTintColor : UIConstants.FavoriteButton.favoriteOffTintColor
-        favoriteButton.imageView?.tintColor = favoriteTintColor
-        let favoriteBackgroundColor = isFavorite ? UIConstants.FavoriteButton.favoriteOnBackgroundColor : UIConstants.FavoriteButton.favoriteOffBackgroundColor
-        favoriteButton.backgroundColor = favoriteBackgroundColor
+        favoriteButton.applyFavoriteStyle(isFavorite: isFavorite)
     }
 }
 
@@ -69,34 +67,24 @@ extension GasStationView {
 private extension GasStationView {
     enum UIConstants {
         enum TitleView {
-            static let topOffset: CGFloat = 12
-            static let leftOffset: CGFloat = 12
-            static let rightOffset: CGFloat = -16
+            static let topOffset: CGFloat = AppSpacing.md
+            static let leftOffset: CGFloat = AppSpacing.md
+            static let rightOffset: CGFloat = -AppSpacing.lg
             static let height: CGFloat = 30
         }
-        
+
         enum LineView {
-            static let backgroundColor: UIColor = .init(red: 236/255, green: 236/255, blue: 236/255, alpha: 1.0)
-            
-            static let topOffset: CGFloat = 8
+            static let backgroundColor: UIColor = Asset.Colors.borderSubtle.color
+
+            static let topOffset: CGFloat = AppSpacing.sm
             static let height: CGFloat = 1.2
         }
-        
+
         enum BottomView {
-            static let topOffset: CGFloat = 8
-            static let bottomOffset: CGFloat = -12
+            static let topOffset: CGFloat = AppSpacing.sm
+            static let bottomOffset: CGFloat = -AppSpacing.md
         }
-        
-        enum FavoriteButton {
-            static let favoriteOnIcon: UIImage = Asset.Images.favoriteOnIcon.image.withRenderingMode(.alwaysTemplate)
-            static let favoriteOffIcon: UIImage = Asset.Images.favoriteOffIcon.image.withRenderingMode(.alwaysTemplate)
-            
-            static let favoriteOnTintColor: UIColor = .white
-            static let favoriteOffTintColor: UIColor = Asset.Colors.mainColor.color
-            
-            static let favoriteOnBackgroundColor: UIColor = Asset.Colors.mainColor.color
-            static let favoriteOffBackgroundColor: UIColor = .white
-        }
+
     }
     
     func makeUI() {
@@ -105,8 +93,8 @@ private extension GasStationView {
     }
     
     func configureUI() {
-        backgroundColor = .white
-        
+        backgroundColor = Asset.Colors.surfaceCard.color
+
         addSubview(titleView)
         addSubview(lineView)
         addSubview(bottomView)

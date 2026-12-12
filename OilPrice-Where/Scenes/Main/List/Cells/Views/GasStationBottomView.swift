@@ -12,9 +12,11 @@ import SnapKit
 
 
 extension GasStationBottomView {
-    func configure(fuelType type: FuelType, station: GasStationSummary) {
-        priceView.configure(fuelType: type, station: station)
-        
+    func configure(fuelType type: FuelType,
+                   station: GasStationSummary,
+                   priceLevel: PriceLevel) {
+        priceView.configure(fuelType: type, station: station, priceLevel: priceLevel)
+
         expandView.configure(
             distance: String(format: "%.1fkm", station.distance / 1000)
         )

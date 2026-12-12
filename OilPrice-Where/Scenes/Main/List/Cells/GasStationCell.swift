@@ -20,22 +20,33 @@ protocol GasStationCellDelegate: AnyObject {
 
 
 extension GasStationCell {
-    static func cellRegistration(_ delegate: GasStationCellDelegate, settingUseCase: SettingUseCase) -> UICollectionView.CellRegistration<GasStationCell, GasStationSummary> {
+    /// - Parameter priceLevel: 결과 집합 전체를 기준으로 계산된 가격 수준을 돌려준다.
+    ///   셀은 자기 주유소 하나만 알기 때문에 상대 가격을 스스로 판단할 수 없다.
+    static func cellRegistration(_ delegate: GasStationCellDelegate,
+                                 settingUseCase: SettingUseCase,
+                                 priceLevel: @escaping (String) -> PriceLevel) -> UICollectionView.CellRegistration<GasStationCell, GasStationSummary> {
         return UICollectionView.CellRegistration<GasStationCell, GasStationSummary> { cell, indexPath, station in
             cell.delegate = delegate
-            cell.configure(station: station, settingUseCase: settingUseCase)
+            cell.configure(
+                station: station,
+                settingUseCase: settingUseCase,
+                priceLevel: priceLevel(station.stationID)
+            )
         }
     }
-    
-    private func configure(station summary: GasStationSummary, settingUseCase: SettingUseCase) {
+
+    private func configure(station summary: GasStationSummary,
+                           settingUseCase: SettingUseCase,
+                           priceLevel: PriceLevel) {
         self.summary = summary
-        
+
         let fuelCode: String? = try? settingUseCase.load(type: .fuelType)
         let favorites: [String]? = try? settingUseCase.load(type: .favorites)
         let isFavoriteStation = favorites?.contains(summary.stationID) ?? false
         stationView.configure(
             fuelType: FuelType(code: fuelCode ?? ""),
             station: summary,
+            priceLevel: priceLevel,
             isFavoriteStation: isFavoriteStation
         )
     }
@@ -103,7 +114,7 @@ private extension GasStationCell {
 private extension GasStationCell {
     enum UIConstants {
         enum StationView {
-            static let cornerRadius: CGFloat = 5
+            static let cornerRadius: CGFloat = AppRadius.sm
         }
     }
     
@@ -113,7 +124,7 @@ private extension GasStationCell {
     }
     
     func configureUI() {
-        backgroundColor = .systemGroupedBackground
+        backgroundColor = Asset.Colors.surfaceBackground.color
         stationView.layer.cornerRadius = UIConstants.StationView.cornerRadius
         
         contentView.addSubview(stationView)

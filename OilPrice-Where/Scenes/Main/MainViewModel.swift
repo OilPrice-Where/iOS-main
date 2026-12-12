@@ -22,6 +22,7 @@ final class MainViewModel {
     private let stationRepository: StationRepository
     private let appVersionUseCase: AppVersionUseCase
     private let visitedStationStorage: VisitedStationStorage
+    private let priceHistoryStorage: PriceHistoryStorage
     
     private let updateFavoriteButtonPublisher = CurrentValueSubject<Bool, Never>(false)
     
@@ -39,12 +40,14 @@ final class MainViewModel {
     init(settingUseCase: SettingUseCase,
          stationRepository: StationRepository,
          appVersionUseCase: AppVersionUseCase,
-         visitedStationStorage: VisitedStationStorage) {
+         visitedStationStorage: VisitedStationStorage,
+         priceHistoryStorage: PriceHistoryStorage) {
         self.settingUseCase = settingUseCase
         self.urlBuilder = AppNavigationURLBuilder(settingUseCase: settingUseCase)
         self.stationRepository = stationRepository
         self.appVersionUseCase = appVersionUseCase
         self.visitedStationStorage = visitedStationStorage
+        self.priceHistoryStorage = priceHistoryStorage
     }
     
     deinit {
@@ -176,16 +179,23 @@ private extension MainViewModel {
                 do {
                     let prodcd: String = try self.settingUseCase.load(type: .fuelType)
                     let findBrands: [String] = try self.settingUseCase.load(type: .findBrands)
+                    let radius: Int = (try? self.settingUseCase.load(type: .searchDistance))
+                        ?? SearchDistance.five.meters
                     let stations = try await self.stationRepository.fetchNearbyGasStations(
                         x: coordinateSystem.katec.x,
                         y: coordinateSystem.katec.y,
-                        prodcd: prodcd
+                        prodcd: prodcd,
+                        radius: radius
                     )
-                    
+
                     let filteredStations = stations.filter { findBrands.contains($0.brand.rawValue) }
                     self.stations = filteredStations
                     self.requestCoordinateSystem = coordinateSystem
                     promise(.success(filteredStations))
+
+                    // 오늘 가격을 남겨 둬야 다음에 켤 때 "어제 대비"를 계산할 수 있다.
+                    // API가 과거 가격을 주지 않으므로 이 기록이 유일한 근거다.
+                    await self.priceHistoryStorage.record(stations: filteredStations, oilType: prodcd)
                 } catch {
                     LogUtil.e("주유소 데이터 로드 실패: \(error.localizedDescription)")
                     promise(.success([]))

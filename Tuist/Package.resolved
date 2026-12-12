@@ -1,5 +1,5 @@
 {
-  "originHash" : "f365fcfa63b605c522af5d617da2d1291cdf71cf136e3ef083278105996c18f3",
+  "originHash" : "a4a4ddfdd85d494388a635144c970d787a97632fda4a3a9200695a6878388990",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -204,8 +204,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/navermaps/SPM-NMapsMap",
       "state" : {
-        "branch" : "main",
-        "revision" : "d527147b0bf31260166a7063e3ed854a03f8239c"
+        "revision" : "f106f929ced301c915ba840f7f613003a3afdedc",
+        "version" : "3.24.1"
       }
     },
     {
